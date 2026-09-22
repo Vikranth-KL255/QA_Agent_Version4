@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "discoveryRunId": "run-fictional-001",
+  "discoveryPath": "fixtures/fictional-discovery.json",
+  "generatedAt": "2026-09-16T12:00:00.000Z",
+  "sourceIntegrity": {
+    "discoveryJsonSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "verifiedAt": null
+  },
+  "features": [
+    {
+      "featureSlug": "authenticated-user-views-dashboard",
+      "workflowGoalId": "wg-view-dashboard",
+      "file": "authenticated-user-views-dashboard.feature"
+    }
+  ],
+  "traceability": {
+    "authenticated-user-views-dashboard|scn-dashboard-001|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-dashboard",
+      "toStateId": "state-dashboard",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "authenticated-user-views-dashboard|scn-dashboard-001|2": {
+      "gherkinStep": "Then the user sees \"Welcome\"",
+      "stepType": "Then",
+      "actionId": "act-nav-dashboard",
+      "fromStateId": "state-dashboard",
+      "toStateId": "state-dashboard",
+      "locatorId": "loc-welcome",
+      "locatorExpression": "page.get_by_role(\"heading\", name=\"Welcome\")",
+      "requirementIds": ["req-welcome"],
+      "evidenceIds": ["ev-note-1"],
+      "waitCondition": "heading visible",
+      "status": "verified"
+    }
+  },
+  "counts": {
+    "workflowsIncluded": 1,
+    "featureFiles": 1,
+    "scenarios": 1,
+    "gherkinSteps": 2,
+    "manualScenarios": 0,
+    "wipScenarios": 0,
+    "openQuestions": 0
+  },
+  "readiness": "review_required",
+  "openQuestions": [],
+  "verification": {}
+}

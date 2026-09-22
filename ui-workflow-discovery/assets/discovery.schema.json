@@ -1,0 +1,539 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cursor.skills/ui-workflow-discovery/discovery.schema.json",
+  "title": "UI Workflow Discovery",
+  "description": "Canonical discovery handoff schema v1.0.0",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "run",
+    "pages",
+    "states",
+    "elements",
+    "locators",
+    "actions",
+    "workflowGoals",
+    "approvals",
+    "requirements",
+    "scenarios",
+    "coverage",
+    "evidence",
+    "blockers",
+    "frontier"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "run": { "$ref": "#/$defs/run" },
+    "pages": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/page" }
+    },
+    "states": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/state" }
+    },
+    "elements": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/element" }
+    },
+    "locators": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/locator" }
+    },
+    "actions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/action" }
+    },
+    "workflowGoals": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/workflowGoal" }
+    },
+    "approvals": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/approval" }
+    },
+    "requirements": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/requirement" }
+    },
+    "scenarios": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/scenario" }
+    },
+    "coverage": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/coverageEntry" }
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidence" }
+    },
+    "blockers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/blocker" }
+    },
+    "frontier": { "$ref": "#/$defs/frontier" },
+    "validation": { "$ref": "#/$defs/validationResult" },
+    "report": { "$ref": "#/$defs/reportResult" },
+    "_starterNotes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Remove after corresponding fields are verified"
+    }
+  },
+  "$defs": {
+    "idString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+    },
+    "platform": {
+      "type": "string",
+      "enum": ["appian", "react", "unknown"]
+    },
+    "runStatus": {
+      "type": "string",
+      "enum": ["in_progress", "complete", "partial", "blocked"]
+    },
+    "readiness": {
+      "type": "string",
+      "enum": ["ready", "review_required", "blocked"]
+    },
+    "requirementStatus": {
+      "type": "string",
+      "enum": ["confirmed", "proposed", "unknown", "conflicting"]
+    },
+    "applicability": {
+      "type": "string",
+      "enum": ["applicable", "not_applicable", "unknown"]
+    },
+    "locatorStatus": {
+      "type": "string",
+      "enum": ["verified", "stale", "blocked", "unknown"]
+    },
+    "actionOutcome": {
+      "type": "string",
+      "enum": ["success", "failure", "incomplete", "blocked"]
+    },
+    "risk": {
+      "type": "string",
+      "enum": ["read_only", "navigation", "mutating", "unknown"]
+    },
+    "limits": {
+      "type": "object",
+      "required": ["maxStates", "maxActions", "maxRecordsPerType", "waitTimeoutMs"],
+      "additionalProperties": false,
+      "properties": {
+        "maxStates": { "type": "integer", "minimum": 1 },
+        "maxActions": { "type": "integer", "minimum": 1 },
+        "maxRecordsPerType": { "type": "integer", "minimum": 0 },
+        "waitTimeoutMs": { "type": "integer", "minimum": 1000 }
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "id",
+        "startedAt",
+        "targetUrl",
+        "platform",
+        "scope",
+        "limits",
+        "status",
+        "readiness"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idString" },
+        "startedAt": { "type": "string" },
+        "finishedAt": { "type": ["string", "null"] },
+        "targetUrl": { "type": "string", "minLength": 1 },
+        "platform": { "$ref": "#/$defs/platform" },
+        "scope": { "type": "string" },
+        "limits": { "$ref": "#/$defs/limits" },
+        "locale": { "type": ["string", "null"] },
+        "viewport": {
+          "type": ["object", "null"],
+          "properties": {
+            "width": { "type": "integer" },
+            "height": { "type": "integer" }
+          }
+        },
+        "status": { "$ref": "#/$defs/runStatus" },
+        "readiness": { "$ref": "#/$defs/readiness" },
+        "authentication": {
+          "type": ["object", "null"],
+          "properties": {
+            "method": { "type": "string" },
+            "landmark": { "type": "string" },
+            "evidenceIds": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/idString" }
+            }
+          }
+        },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "page": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idString" },
+        "name": { "type": "string" },
+        "purpose": { "type": ["string", "null"] },
+        "route": { "type": ["string", "null"] },
+        "entryPath": { "type": ["string", "null"] },
+        "role": { "type": ["string", "null"] },
+        "fieldsSummary": { "type": ["string", "null"] },
+        "controlsSummary": { "type": ["string", "null"] },
+        "requirementIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/idString" }
+        },
+        "scenarioIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/idString" }
+        },
+        "coverageId": { "$ref": "#/$defs/idString" },
+        "evidenceIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/idString" }
+        }
+      }
+    },
+    "stateIdentity": {
+      "type": "object",
+      "properties": {
+        "route": { "type": ["string", "null"] },
+        "tab": { "type": ["string", "null"] },
+        "dialog": { "type": ["string", "null"] },
+        "role": { "type": ["string", "null"] },
+        "dataConditions": { "type": ["string", "null"] }
+      }
+    },
+    "state": {
+      "type": "object",
+      "required": ["id", "pageId", "name", "identity"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idString" },
+        "pageId": { "$ref": "#/$defs/idString" },
+        "name": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "identity": { "$ref": "#/$defs/stateIdentity" },
+        "evidenceIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/idString" }
+        }
+      }
+    },
+    "element": {
+      "type": "object",
+      "required": ["id", "stateId", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idString" },
+        "stateId": { "$ref": "#/$defs/idString" },
+        "kind": { "type": "string" },
+        "accessibleName": { "type": ["string", "null"] },
+        "label": { "type": ["string", "null"] },
+        "controlType": { "type": ["string", "null"] },
+        "readOnly": { "type": ["boolean", "null"] },
+        "required": { "type": ["boolean", "null"] },
+        "options": { "type": ["array", "null"], "items": { "type": "string" } },
+        "constraints": { "type": ["string", "null"] }
+      }
+    },
+    "locatorRecipe": {
+      "type": "object",
+      "required": ["strategy"],
+      "additionalProperties": true,
+      "properties": {
+        "strategy": {
+          "type": "string",
+          "enum": [
+            "role",
+            "label",
+            "test_id",
+            "placeholder",
+            "text",
+            "css",
+            "scoped"
+          ]
+        },
+        "scopeLocatorId": { "$ref": "#/$defs/idString" }
+      }
+    },
+    "locatorRecheck": {
+      "type": "object",
+      "required": ["stateId", "timestamp", "passed"],
+      "properties": {
+        "stateId": { "$ref": "#/$defs/idString" },
+        "timestamp": { "type": "string" },
+        "passed": { "type": "boolean" }
+      }
+    },
+    "locator": {
+      "type": "object",
+      "required": [
+        "id",
+        "elementId",
+        "stateId",
+        "expression",
+        "recipe",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idString" },
+        "elementId": { "$ref": "#/$defs/idString" },
+        "stateId": { "$ref": "#/$defs/idString" },
+        "expression": { "type": "string", "minLength": 1 },
+        "recipe": { "$ref": "#/$defs/locatorRecipe" },
+        "uniqueness": { "type": ["string", "null"] },
+        "actionability": { "type": ["string", "null"] },
+        "rechecks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/locatorRecheck" }
+        },
+        "status": { "$ref": "#/$defs/locatorStatus" }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": ["id", "fromStateId", "kind", "risk", "outcome"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idString" },
+        "fromStateId": { "$ref": "#/$defs/idString" },
+        "toStateId": { "$ref": "#/$defs/idString" },
+        "elementId": { "$ref": "#/$defs/idString" },
+        "locatorId": { "$ref": "#/$defs/idString" },
+        "kind": { "type": "string" },
+        "input": {},
+        "risk": { "$ref": "#/$defs/risk" },
+        "approvalId": { "$ref": "#/$defs/idString" },
+        "waitCondition": { "type": ["string", "null"] },
+        "outcome": { "$ref": "#/$defs/actionOutcome" },
+        "expected": { "type": ["string", "null"] },
+        "actual": { "type": ["string", "null"] },
+        "sideEffects": { "type": "array", "items": { "type": "string" } },
+        "errors": { "type": "array", "items": { "type": "string" } },
+        "startedAt": { "type": ["string", "null"] },
+        "endedAt": { "type": ["string", "null"] },
+        "evidenceIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/idString" }
+        }
+      }
+    },
+    "workflowGoal": {
+      "type": "object",
+      "required": ["id", "goal", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idString" },
+        "goal": { "type": "string" },
+        "entryStateId": { "$ref": "#/$defs/idString" },
+        "preconditions": { "type": "array", "items": { "type": "string" } },
+        "role": { "type": ["string", "null"] },
+        "requiredData": { "type": "array", "items": { "type": "string" } },
+        "completionCriteria": { "type": ["string", "null"] },
+        "observedPath": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/idString" }
+        },
+        "candidateBranchIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/idString" }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["observed", "partial", "candidate", "blocked"]
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "required": ["id", "granted"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idString" },
+        "workflowGoalId": { "$ref": "#/$defs/idString" },
+        "actionIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/idString" }
+        },
+        "testData": { "type": ["string", "null"] },
+        "effectCategories": { "type": "array", "items": { "type": "string" } },
+        "maxOperations": { "type": ["integer", "null"] },
+        "cleanupExpectation": { "type": ["string", "null"] },
+        "granted": { "type": "boolean" },
+        "grantedAt": { "type": ["string", "null"] },
+        "notes": { "type": ["string", "null"] }
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "required": ["id", "statement", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idString" },
+        "pageId": { "$ref": "#/$defs/idString" },
+        "statement": { "type": "string" },
+        "type": { "type": ["string", "null"] },
+        "status": { "$ref": "#/$defs/requirementStatus" },
+        "source": { "type": ["string", "null"] },
+        "provenance": {
+          "type": "string",
+          "enum": ["observed", "supplied", "inferred"]
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/idString" }
+        },
+        "conflictWithRequirementId": { "$ref": "#/$defs/idString" }
+      }
+    },
+    "scenarioStep": {
+      "type": "object",
+      "required": ["order", "description"],
+      "properties": {
+        "order": { "type": "integer", "minimum": 1 },
+        "description": { "type": "string" },
+        "actionId": { "$ref": "#/$defs/idString" },
+        "fromStateId": { "$ref": "#/$defs/idString" },
+        "toStateId": { "$ref": "#/$defs/idString" },
+        "input": {},
+        "locatorId": { "$ref": "#/$defs/idString" },
+        "waitCondition": { "type": ["string", "null"] },
+        "assertionTargetIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/idString" }
+        }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "required": ["id", "title", "steps", "reviewStatus"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idString" },
+        "title": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "preconditions": { "type": "array", "items": { "type": "string" } },
+        "steps": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/scenarioStep" },
+          "minItems": 1
+        },
+        "testData": {},
+        "expectedResult": { "type": ["string", "null"] },
+        "postconditions": { "type": "array", "items": { "type": "string" } },
+        "priority": { "type": ["string", "null"] },
+        "priorityRationale": { "type": ["string", "null"] },
+        "severity": { "type": ["string", "null"] },
+        "severityRationale": { "type": ["string", "null"] },
+        "reviewStatus": { "type": "string" },
+        "pageIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/idString" }
+        }
+      }
+    },
+    "coverageSlice": {
+      "type": "object",
+      "required": ["applicability"],
+      "properties": {
+        "applicability": { "$ref": "#/$defs/applicability" },
+        "observedCases": { "type": "array", "items": { "type": "string" } },
+        "proposedCases": { "type": "array", "items": { "type": "string" } },
+        "gaps": { "type": "array", "items": { "type": "string" } },
+        "reason": { "type": ["string", "null"] }
+      }
+    },
+    "coverageEntry": {
+      "type": "object",
+      "required": ["id", "pageId", "positive", "negative", "boundary", "validation"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idString" },
+        "pageId": { "$ref": "#/$defs/idString" },
+        "positive": { "$ref": "#/$defs/coverageSlice" },
+        "negative": { "$ref": "#/$defs/coverageSlice" },
+        "boundary": { "$ref": "#/$defs/coverageSlice" },
+        "validation": { "$ref": "#/$defs/coverageSlice" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["id", "type", "capturedAt", "sanitized"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idString" },
+        "type": { "type": "string", "enum": ["screenshot", "snapshot", "note"] },
+        "relativePath": { "type": ["string", "null"] },
+        "summary": { "type": ["string", "null"] },
+        "capturedAt": { "type": "string" },
+        "sanitized": { "type": "boolean" }
+      }
+    },
+    "blocker": {
+      "type": "object",
+      "required": ["id", "kind", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/idString" },
+        "kind": { "type": "string" },
+        "description": { "type": "string" },
+        "workflowGoalId": { "$ref": "#/$defs/idString" },
+        "stateId": { "$ref": "#/$defs/idString" },
+        "evidenceIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/idString" }
+        }
+      }
+    },
+    "frontier": {
+      "type": "object",
+      "required": [
+        "unvisitedBranchIds",
+        "missingApprovals",
+        "missingRequirements",
+        "locatorGaps",
+        "validationGaps"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "unvisitedBranchIds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/idString" }
+        },
+        "missingApprovals": { "type": "array", "items": { "type": "string" } },
+        "missingRequirements": { "type": "array", "items": { "type": "string" } },
+        "locatorGaps": { "type": "array", "items": { "type": "string" } },
+        "validationGaps": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "validationResult": {
+      "type": "object",
+      "properties": {
+        "ranAt": { "type": "string" },
+        "passed": { "type": "boolean" },
+        "errors": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "reportResult": {
+      "type": "object",
+      "properties": {
+        "renderedAt": { "type": "string" },
+        "path": { "type": "string" }
+      }
+    }
+  }
+}

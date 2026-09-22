@@ -1,0 +1,217 @@
+{
+  "schemaVersion": "1.0.0",
+  "run": {
+    "id": "run-fictional-001",
+    "startedAt": "2026-09-16T10:00:00.000Z",
+    "finishedAt": "2026-09-16T10:30:00.000Z",
+    "targetUrl": "https://example.test/app",
+    "platform": "react",
+    "scope": "Fictional login and dashboard smoke",
+    "limits": {
+      "maxStates": 100,
+      "maxActions": 300,
+      "maxRecordsPerType": 3,
+      "waitTimeoutMs": 30000
+    },
+    "locale": "en-US",
+    "viewport": { "width": 1280, "height": 720 },
+    "status": "partial",
+    "readiness": "review_required",
+    "authentication": {
+      "method": "manual_session",
+      "landmark": "Dashboard heading visible",
+      "evidenceIds": ["ev-note-1"]
+    },
+    "limitations": ["Fictional fixture only"]
+  },
+  "pages": [
+    {
+      "id": "page-dashboard",
+      "name": "Dashboard",
+      "purpose": "Landing after login",
+      "route": "/dashboard",
+      "entryPath": "Post-login redirect",
+      "role": "viewer",
+      "coverageId": "cov-dashboard",
+      "evidenceIds": ["ev-note-1"]
+    }
+  ],
+  "states": [
+    {
+      "id": "state-dashboard",
+      "pageId": "page-dashboard",
+      "name": "Dashboard loaded",
+      "description": "Main dashboard with welcome banner",
+      "identity": {
+        "route": "/dashboard",
+        "tab": null,
+        "dialog": null,
+        "role": "viewer",
+        "dataConditions": "User session active"
+      },
+      "evidenceIds": ["ev-note-1"]
+    }
+  ],
+  "elements": [
+    {
+      "id": "el-welcome",
+      "stateId": "state-dashboard",
+      "kind": "heading",
+      "accessibleName": "Welcome",
+      "label": null,
+      "controlType": "heading",
+      "readOnly": true,
+      "required": null,
+      "options": null,
+      "constraints": null
+    }
+  ],
+  "locators": [
+    {
+      "id": "loc-welcome",
+      "elementId": "el-welcome",
+      "stateId": "state-dashboard",
+      "expression": "page.get_by_role(\"heading\", name=\"Welcome\")",
+      "recipe": { "strategy": "role", "role": "heading", "name": "Welcome" },
+      "uniqueness": "count=1 in main region",
+      "actionability": "visible",
+      "rechecks": [],
+      "status": "verified"
+    }
+  ],
+  "actions": [
+    {
+      "id": "act-nav-dashboard",
+      "fromStateId": "state-dashboard",
+      "toStateId": "state-dashboard",
+      "elementId": "el-welcome",
+      "locatorId": "loc-welcome",
+      "kind": "assert_visible",
+      "input": null,
+      "risk": "read_only",
+      "approvalId": null,
+      "waitCondition": "heading visible",
+      "outcome": "success",
+      "expected": "Welcome heading visible",
+      "actual": "Welcome heading visible",
+      "sideEffects": [],
+      "errors": [],
+      "startedAt": "2026-09-16T10:05:00.000Z",
+      "endedAt": "2026-09-16T10:05:01.000Z",
+      "evidenceIds": ["ev-note-1"]
+    }
+  ],
+  "workflowGoals": [
+    {
+      "id": "wg-view-dashboard",
+      "goal": "Authenticated user views dashboard",
+      "entryStateId": "state-dashboard",
+      "preconditions": ["User authenticated"],
+      "role": "viewer",
+      "requiredData": [],
+      "completionCriteria": "Welcome heading displayed",
+      "observedPath": ["act-nav-dashboard"],
+      "candidateBranchIds": [],
+      "status": "observed"
+    }
+  ],
+  "approvals": [],
+  "requirements": [
+    {
+      "id": "req-welcome",
+      "pageId": "page-dashboard",
+      "statement": "Dashboard shows personalized welcome",
+      "type": "acceptance_criteria",
+      "status": "proposed",
+      "source": "fictional product brief",
+      "provenance": "supplied",
+      "evidenceIds": []
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "scn-dashboard-001",
+      "title": "View dashboard after login",
+      "description": "Fictional positive path",
+      "preconditions": ["User logged in"],
+      "steps": [
+        {
+          "order": 1,
+          "description": "Verify welcome heading",
+          "actionId": "act-nav-dashboard",
+          "fromStateId": "state-dashboard",
+          "toStateId": "state-dashboard",
+          "locatorId": "loc-welcome",
+          "waitCondition": "heading visible",
+          "assertionTargetIds": []
+        }
+      ],
+      "testData": {},
+      "expectedResult": "Welcome heading visible",
+      "postconditions": [],
+      "priority": "medium",
+      "priorityRationale": "Smoke path",
+      "severity": "low",
+      "severityRationale": "Read-only",
+      "reviewStatus": "draft",
+      "pageIds": ["page-dashboard"]
+    }
+  ],
+  "coverage": [
+    {
+      "id": "cov-dashboard",
+      "pageId": "page-dashboard",
+      "positive": {
+        "applicability": "applicable",
+        "observedCases": ["Welcome visible"],
+        "proposedCases": [],
+        "gaps": [],
+        "reason": null
+      },
+      "negative": {
+        "applicability": "unknown",
+        "observedCases": [],
+        "proposedCases": [],
+        "gaps": ["Unauthenticated access"],
+        "reason": "Not probed in fictional run"
+      },
+      "boundary": {
+        "applicability": "not_applicable",
+        "observedCases": [],
+        "proposedCases": [],
+        "gaps": [],
+        "reason": "No numeric limits on dashboard"
+      },
+      "validation": {
+        "applicability": "not_applicable",
+        "observedCases": [],
+        "proposedCases": [],
+        "gaps": [],
+        "reason": "No form on dashboard"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-note-1",
+      "type": "note",
+      "relativePath": null,
+      "summary": "Fictional observation note",
+      "capturedAt": "2026-09-16T10:05:00.000Z",
+      "sanitized": true
+    }
+  ],
+  "blockers": [],
+  "frontier": {
+    "unvisitedBranchIds": [],
+    "missingApprovals": [],
+    "missingRequirements": [],
+    "locatorGaps": [],
+    "validationGaps": []
+  },
+  "validation": {
+    "ranAt": "2026-09-16T10:31:00.000Z",
+    "passed": true,
+    "errors": []
+  }
+}

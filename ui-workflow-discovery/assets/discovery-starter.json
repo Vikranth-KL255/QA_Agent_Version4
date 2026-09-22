@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "_starterNotes": [
+    "Replace run.id, startedAt, targetUrl, scope, and platform after verification.",
+    "Remove this _starterNotes array once the run is initialized with real data.",
+    "Do not treat this file as a completed discovery example."
+  ],
+  "run": {
+    "id": "REPLACE_RUN_ID",
+    "startedAt": "REPLACE_ISO_START",
+    "finishedAt": null,
+    "targetUrl": "REPLACE_TARGET_URL",
+    "platform": "unknown",
+    "scope": "REPLACE_SCOPE",
+    "limits": {
+      "maxStates": 100,
+      "maxActions": 300,
+      "maxRecordsPerType": 3,
+      "waitTimeoutMs": 30000
+    },
+    "locale": null,
+    "viewport": null,
+    "status": "in_progress",
+    "readiness": "review_required",
+    "authentication": null,
+    "limitations": []
+  },
+  "pages": [],
+  "states": [],
+  "elements": [],
+  "locators": [],
+  "actions": [],
+  "workflowGoals": [],
+  "approvals": [],
+  "requirements": [],
+  "scenarios": [],
+  "coverage": [],
+  "evidence": [],
+  "blockers": [],
+  "frontier": {
+    "unvisitedBranchIds": [],
+    "missingApprovals": [],
+    "missingRequirements": [],
+    "locatorGaps": [],
+    "validationGaps": []
+  }
+}

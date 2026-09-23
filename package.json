@@ -1,0 +1,35 @@
+{
+  "name": "qa_agent_version4",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "qa": "node qa-engine/cli.mjs",
+    "record": "node qa-engine/cli.mjs record",
+    "replay": "node qa-engine/cli.mjs replay",
+    "auth": "node qa-engine/authenticate.mjs",
+    "gherkin": "node qa-engine/gherkin-runner.mjs",
+    "pipeline": "node qa-engine/pipeline.mjs",
+    "playwright:mcp": "npx @playwright/mcp@latest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Vikranth-KL255/QA_Agent_Version4.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Vikranth-KL255/QA_Agent_Version4/issues"
+  },
+  "homepage": "https://github.com/Vikranth-KL255/QA_Agent_Version4#readme",
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.2.1",
+    "@playwright/test": "^1.63.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.3"
+  }
+}

@@ -2,12 +2,13 @@
 name: ui-workflow-discovery
 description: >
   Discover connected UI workflows and verified reusable Playwright locators on
-  Appian and React web applications using Playwright MCP. Maps business workflows,
+  web applications using Playwright MCP. Maps business workflows,
   pages, requirements, acceptance criteria, user journeys with evidence, UI
   validations, boundary rules, and positive/negative/boundary/validation scenarios
   for later automation. Produces evidence-linked Markdown report and versioned JSON
   handoff. Use for workflow discovery, Appian, React, Playwright MCP, locators,
-  acceptance criteria, or user journeys. Does NOT generate Gherkin, feature files,
+  acceptance criteria, or user journeys. Supports React, Angular, Vue, Appian,
+  server-rendered, and other browser-accessible applications. Does NOT generate Gherkin, feature files,
   step definitions, Page Objects, test suites, or API documentation.
 ---
 
@@ -15,11 +16,13 @@ description: >
 
 ## Mission
 
-Discover **connected, goal-oriented workflows**, not isolated UI clicks.
+Discover **connected, goal-oriented workflows**, not isolated UI clicks, across
+browser-accessible web applications.
 
 Use Playwright MCP to:
 
-- Navigate the target application (Appian or React).
+- Navigate the target application through browser-visible behavior, regardless
+  of frontend framework or server technology.
 - Understand each page with screenshots and fresh accessibility/DOM observations.
 - Identify workflow goals and workflow states.
 - Capture requirements, business rules, validations, and acceptance criteria.
@@ -121,7 +124,12 @@ Use `null` or `unknown` when unverified. Use `not_applicable` only with evidence
 
 ### Platform detection
 
-After landing (post-auth), detect platform: **appian**, **react**, or **unknown**. Set `run.platform` in JSON. Load [references/appian.md](references/appian.md) or [references/react.md](references/react.md) as appropriate. Shared phases are unchanged; adapters supply UI quirks and locator hints only.
+After landing (post-auth), detect platform: **appian**, **react**, **angular**,
+**vue**, **server_rendered**, or **unknown**. Set `run.platform` in JSON. Load a
+platform reference only when the platform is recognized; otherwise use the
+shared browser behavior and record `unknown`. Platform references supply UI
+quirks and locator hints only; workflow rules, evidence, approval gates, and
+output contracts remain universal.
 
 ## Run directory
 

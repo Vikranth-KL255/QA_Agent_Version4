@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["--yes", "@playwright/mcp@latest"]
+    }
+  }
+}

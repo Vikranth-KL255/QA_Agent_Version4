@@ -1,0 +1,13 @@
+{
+  "application": {
+    "name": "Example application",
+    "url": "https://your-application.example/login",
+    "scope": "full-application",
+    "role": "approved-test-role"
+  },
+  "authentication": {
+    "type": "native",
+    "username": "approved-test-user",
+    "passwordEnv": "QA_PASSWORD"
+  }
+}

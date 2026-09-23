@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+
+import { existsSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const discoveryValidator = join(projectRoot, "ui-workflow-discovery", "scripts", "validate-discovery.mjs");
+const reportRenderer = join(projectRoot, "ui-workflow-discovery", "scripts", "render-report.mjs");
+const featureVerifier = join(projectRoot, "gherkin-feature-authoring", "scripts", "verify-features.mjs");
+const gherkinRunner = join(projectRoot, "qa-engine", "gherkin-runner.mjs");
+
+function usage() {
+  console.log(`Validate and execute a discovered QA workflow
+
+Usage:
+  npm run pipeline -- --url <application-url> --discovery <discovery.json> --features <feature-dir> [options]
+
+Options:
+  --run                    Execute verified Gherkin features after validation
+  --storage-state <file>   Approved Playwright session for authenticated tests
+  --headed                 Show the browser during Gherkin execution
+`);
+}
+
+function valueAfter(args, option) {
+  const index = args.indexOf(option);
+  return index === -1 ? "" : args[index + 1];
+}
+
+function parseArgs(args) {
+  if (args.includes("--help") || !args.length) return null;
+  const url = valueAfter(args, "--url");
+  const discovery = valueAfter(args, "--discovery");
+  const features = valueAfter(args, "--features");
+  if (!url || !discovery || !features) {
+    throw new Error("--url, --discovery, and --features are required.");
+  }
+  const target = new URL(url);
+  if (!["http:", "https:"].includes(target.protocol)) {
+    throw new Error("The target URL must use http or https.");
+  }
+
+  const config = {
+    url: target.toString(),
+    discovery: resolve(projectRoot, discovery),
+    features: resolve(projectRoot, features),
+    run: args.includes("--run"),
+    headed: args.includes("--headed"),
+    storageState: valueAfter(args, "--storage-state"),
+  };
+  for (const path of [config.discovery, config.features]) {
+    if (!existsSync(path)) throw new Error(`Path was not found: ${path}`);
+  }
+  if (config.storageState) {
+    config.storageState = resolve(projectRoot, config.storageState);
+    if (!existsSync(config.storageState)) throw new Error(`Storage state was not found: ${config.storageState}`);
+  }
+  return config;
+}
+
+function runNode(script, args) {
+  const result = spawnSync(process.execPath, [script, ...args], {
+    cwd: projectRoot,
+    stdio: "inherit",
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(`${script} failed with exit code ${result.status}.`);
+}
+
+function main(args) {
+  const config = parseArgs(args);
+  if (!config) {
+    usage();
+    return;
+  }
+
+  console.log("[1/3] Validating discovery bundle");
+  runNode(discoveryValidator, [config.discovery]);
+  console.log("[2/3] Rendering and verifying feature specifications");
+  runNode(reportRenderer, [config.discovery]);
+  runNode(featureVerifier, [config.features, "--manifest", "handoff.json", "--discovery", config.discovery]);
+
+  if (!config.run) {
+    console.log("[3/3] Execution skipped. Add --run to execute the Gherkin features.");
+    return;
+  }
+
+  console.log("[3/3] Executing Gherkin features with Playwright");
+  const runnerArgs = ["--url", config.url, config.features];
+  if (config.storageState) runnerArgs.push("--storage-state", config.storageState);
+  if (config.headed) runnerArgs.push("--headed");
+  runNode(gherkinRunner, runnerArgs);
+}
+
+try {
+  main(process.argv.slice(2));
+} catch (error) {
+  console.error(`Pipeline error: ${error.message}`);
+  process.exitCode = 1;
+}

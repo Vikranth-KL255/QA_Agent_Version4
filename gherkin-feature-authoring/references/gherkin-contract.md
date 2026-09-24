@@ -56,16 +56,27 @@ Map discovery `actions[].kind` (case-insensitive) to step patterns:
 |------|----------|
 | `navigate`, `goto` | `Given the user is on the "<page>" page` |
 | `click` | `When the user selects "<control>"` |
-| `fill`, `type`, `enter` | `When the user enters "<value>" in the "<field>" field` — use business phrasing without value when sensitivity unknown |
+| `fill`, `type`, `enter` | `When the user enters "<value>" in the "<field>" field` — only for non-sensitive string input |
+| `fill` (element constraint `credential:username`) | `When the user enters the approved username in the "<field>" field` |
+| `fill` (sensitive, or no recorded value) | `When the user enters the approved test value in the "<field>" field` |
+| `fill` (input `invalid test value`) | `When the user enters an invalid test value in the "<field>" field` |
 | `select` | `When the user selects "<option>" from "<field>"` |
-| `upload` | `When the user uploads the authorized file in the "<field>" field` |
-| `submit` | `When the user submits the "<form>"` |
-| `assert_visible` | `Then the user sees "<element>"` |
+| `submit` | `When the user submits the "<button>"` |
+| `assert_visible` | `Then the user sees the "<field>" field`, `Then the user sees the "<button>" button`, or `Then the user sees "<element>"` by element kind |
 | `assert_text` | `Then the application displays "<text>"` |
-| `wait` | `When the user waits until "<condition>"` — use `waitCondition` when present |
-| other / unknown | `When the user performs "<kind>" on "<target>"` using `expected`/`actual` from discovery without technical selectors |
+| `assert_url` | `Then the page address contains "<route>"` |
+| `wait` | `When the user waits until "<text>" is displayed` — use `waitCondition` when present |
+| other / unknown | `When the user performs "<kind>" on "<target>"` — has no runner definition, so the scenario is tagged `@manual` |
 
-Use `Given` for preconditions from `scenario.preconditions` and entry states.
+Every template above except the last has a matching definition in
+`qa-engine/gherkin-steps.mjs`; `authoring.test.mjs` fails if they drift apart.
+
+Use one `Given` per scenario from `scenario.preconditions`: authentication
+wording maps to `Given the user is authenticated`, and entry/reachability
+wording maps to `Given the user is on the application entry page`. Repeated
+consecutive keywords are rendered as `And`. Tag scenarios from `scenario.type`
+(`@positive`, `@negative`, `@boundary`, `@validation`), add `@smoke` to
+executable positive scenarios, and tag scenarios without a `Then` as `@manual`.
 
 ## Scenario Outline
 

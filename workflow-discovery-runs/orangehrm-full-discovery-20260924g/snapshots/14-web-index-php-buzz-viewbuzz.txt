@@ -1,0 +1,173 @@
+Admin
+PIM
+Leave
+Time
+Recruitment
+My Info
+Performance
+Dashboard
+Directory
+Maintenance
+Claim
+Buzz
+Buzz
+Upgrade
+
+Demo Source
+
+Buzz Newsfeed
+
+Post
+Share Photos
+Share Video
+ Most Recent Posts
+ Most Liked Posts
+ Most Commented Posts
+
+Demo Open Source
+
+2026-24-09 01:53 PM
+
+Automation test post - muf9m1xdaqqf
+
+0 Likes
+
+0 Comments
+
+‚ 
+
+0 Shares
+
+Demo Open Source
+
+2026-24-09 01:39 PM
+
+Expected Result:
+
+Vertical images should scale proportionally and fit within the post container without overflowing or misalignment.
+
+Actual Result:
+
+Vertical images extend downward and do not fit the container properly, breaking the layout.
+
+Impact:
+
+Posts with vertical images look distorted and reduce usability/visual appeal.
+
+
+
+
+1 Like
+
+0 Comments
+
+‚ 
+
+0 Shares
+
+Demo Open Source
+
+2020-08-10 09:08 AM
+
+Hi All;
+
+Linda has been blessed with a baby boy!
+
+
+
+Linda: With love, we welcome your dear new baby to this world. Congratulations!
+
+0 Likes
+
+0 Comments
+
+‚ 
+
+0 Shares
+
+Sania Shaheen
+
+2020-08-10 09:08 AM
+
+World Championship: What makes the perfect snooker player?
+
+Mark Selby: Robertson has one of the best techniques in the game. It is very, very straight and he fully commits to every single shot he plays.
+
+John Higgins: Every shot is repetitive. He always keeps the same technique and cues through the ball bang straight.
+
+Barry Hawkins: Robertson is textbook with his grip and has a ramrod solid cue action, delivering it in a straight line.
+
+Honourable mentions: Shaun Murphy, Ding Junhui, Jack Lisowski.
+
+Read More
+
+1 Like
+
+0 Comments
+
+‚ 
+
+0 Shares
+
+Rebecca Harmony
+
+2020-08-10 09:04 AM
+
+ Throwback Thursdays!! 
+
+
+
+
+0 Likes
+
+0 Comments
+
+‚ 
+
+0 Shares
+
+Russel Hamilton
+
+2020-08-10 09:03 AM
+
+Live SIMPLY
+Dream BIG
+Be GREATFULL
+Give LOVE
+Laugh LOT.......
+
+2 Likes
+
+0 Comments
+
+‚ 
+
+0 Shares
+
+Upcoming Anniversaries
+
+Demo Source
+
+HR Manager
+
+36
+
+Years
+
+Oct 11
+
+Russel Hamilton
+
+Software Engineer
+
+28
+
+Years
+
+Oct 22
+
+OrangeHRM OS 5.9
+
+© 2005 - 2026 OrangeHRM, Inc. All rights reserved.
+
+

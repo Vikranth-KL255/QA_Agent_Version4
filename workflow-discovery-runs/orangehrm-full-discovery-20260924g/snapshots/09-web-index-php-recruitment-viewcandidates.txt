@@ -1,0 +1,266 @@
+Admin
+PIM
+Leave
+Time
+Recruitment
+My Info
+Performance
+Dashboard
+Directory
+Maintenance
+Claim
+Buzz
+Recruitment
+Upgrade
+
+Demo Source
+
+Candidates
+Vacancies
+Candidates
+Job Title
+-- Select --
+Vacancy
+-- Select --
+Hiring Manager
+-- Select --
+Status
+-- Select --
+Candidate Name
+Keywords
+Date of Application
+ 
+Method of Application
+-- Select --
+Reset
+Search
+
+
+ Add
+(69) Records Found
+Vacancy
+Candidate
+Hiring Manager
+Date of Application
+Status
+Actions
+Dummy74cc9d Candidate
+(Deleted)
+2026-24-09
+Dummy827c5f Candidate
+(Deleted)
+2026-24-09
+Dummyca3bf8 Candidate
+(Deleted)
+2026-24-09
+Dummy8d07e2 Candidate
+(Deleted)
+2026-24-09
+Dummyfa9abe Candidate
+(Deleted)
+2026-24-09
+Dummyd762df Candidate
+(Deleted)
+2026-24-09
+TestCandidate7842 Candidate7842
+(Deleted)
+2026-24-09
+JohnX SmithX
+(Deleted)
+2026-24-09
+Payroll Administrator
+testing automation task
+Demo Open Source
+2026-24-09
+Application Initiated
+Tanmay Anderson O'Keefe
+(Deleted)
+2024-29-03
+Tanmay sree Dachu
+(Deleted)
+2024-06-02
+Senior QA Lead
+John Doe
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+John Doe
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+John Doe
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+John Doe
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+John Doe
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+John Doe
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+John Doe
+(Deleted)
+2024-06-02
+Rejected
+Senior QA Lead
+John Doe
+(Deleted)
+2024-06-02
+Shortlisted
+Manu K M
+(Deleted)
+2024-06-02
+Manu K M
+(Deleted)
+2024-06-02
+Manu K M
+(Deleted)
+2024-06-02
+madhav m
+(Deleted)
+2024-06-02
+madhav m
+(Deleted)
+2024-06-02
+madhav m
+(Deleted)
+2024-06-02
+madhav m
+(Deleted)
+2024-06-02
+madhav m
+(Deleted)
+2024-06-02
+madhav m
+(Deleted)
+2024-06-02
+Senior QA Lead
+Gautham Raj R
+(Deleted)
+2024-06-02
+Rejected
+Senior QA Lead
+Gautham Raj R
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+Gautham Raj R
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+Gautham Raj R
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+Gautham Raj R
+(Deleted)
+2024-06-02
+Application Initiated
+Senior QA Lead
+Gautham Raj R
+(Deleted)
+2024-06-02
+Application Initiated
+Senior QA Lead
+Gautham Raj R
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+Gautham Raj R
+(Deleted)
+2024-06-02
+Rejected
+Senior QA Lead
+Gautham Raj R
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+Gautham Raj R
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+Gautham Raj R
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+Gautham Raj R
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+Gautham Raj R
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+Cedric C Ross.
+(Deleted)
+2024-06-02
+Shortlisted
+Senior QA Lead
+Cedric C Ross.
+(Deleted)
+2024-06-02
+Shortlisted
+Payroll Administrator
+TestFN TestMN TestLN
+Demo Open Source
+2024-06-02
+Application Initiated
+Payroll Administrator
+TestFN TestMN TestLN
+Demo Open Source
+2024-06-02
+Application Initiated
+Payroll Administrator
+TestFN TestMN TestLN
+Demo Open Source
+2024-06-02
+Application Initiated
+Payroll Administrator
+TestFN TestMN TestLN
+Demo Open Source
+2024-06-02
+Application Initiated
+Payroll Administrator
+TestFN TestMN TestLN
+Demo Open Source
+2024-06-02
+Application Initiated
+Payroll Administrator
+TestFN TestMN TestLN
+Demo Open Source
+2024-06-02
+Application Initiated
+Payroll Administrator
+TestFN TestMN TestLN
+Demo Open Source
+2024-06-02
+Application Initiated
+1
+2
+
+OrangeHRM OS 5.9
+
+© 2005 - 2026 OrangeHRM, Inc. All rights reserved.
+
+

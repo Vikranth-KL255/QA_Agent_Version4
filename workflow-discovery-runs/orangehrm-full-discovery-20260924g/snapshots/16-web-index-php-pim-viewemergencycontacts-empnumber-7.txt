@@ -1,0 +1,64 @@
+Admin
+PIM
+Leave
+Time
+Recruitment
+My Info
+Performance
+Dashboard
+Directory
+Maintenance
+Claim
+Buzz
+PIM
+Upgrade
+
+Demo Source
+
+Demo Source
+Personal Details
+Contact Details
+Emergency Contacts
+Dependents
+Immigration
+Job
+Salary
+Report-to
+Qualifications
+Memberships
+Assigned Emergency Contacts
+ Add
+(1) Record Found
+Name
+Relationship
+Home Telephone
+Mobile
+Work Telephone
+Actions
+Mary Ann
+Wife
+1333-3333
+1444-44
+155-555-5
+Attachments
+ Add
+(1) Record Found
+File Name
+Description
+Size
+Type
+Date Added
+Added By
+Actions
+demo.jpg
+Demo Testing only-Emergency Details
+132.03 kB
+image/jpeg
+2026-24-09
+Admin
+
+OrangeHRM OS 5.9
+
+© 2005 - 2026 OrangeHRM, Inc. All rights reserved.
+
+

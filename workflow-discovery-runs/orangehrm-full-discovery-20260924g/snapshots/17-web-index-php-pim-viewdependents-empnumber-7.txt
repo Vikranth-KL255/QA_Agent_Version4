@@ -1,0 +1,53 @@
+Admin
+PIM
+Leave
+Time
+Recruitment
+My Info
+Performance
+Dashboard
+Directory
+Maintenance
+Claim
+Buzz
+PIM
+Upgrade
+
+Demo Source
+
+Demo Source
+Personal Details
+Contact Details
+Emergency Contacts
+Dependents
+Immigration
+Job
+Salary
+Report-to
+Qualifications
+Memberships
+Assigned Dependents
+ Add
+(1) Record Found
+Name
+Relationship
+Date of Birth
+Actions
+Shiela Ann
+Child
+Attachments
+ Add
+No Records Found
+File Name
+Description
+Size
+Type
+Date Added
+Added By
+Actions
+
+OrangeHRM OS 5.9
+
+© 2005 - 2026 OrangeHRM, Inc. All rights reserved.
+
+

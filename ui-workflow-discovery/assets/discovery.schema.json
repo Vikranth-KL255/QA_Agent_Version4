@@ -90,6 +90,15 @@
       "minLength": 1,
       "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
     },
+    "nullableIdString": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+    },
+    "scenarioType": {
+      "type": "string",
+      "enum": ["positive", "negative", "boundary", "validation"]
+    },
     "platform": {
       "type": "string",
       "enum": ["appian", "react", "unknown"]
@@ -317,7 +326,7 @@
         "kind": { "type": "string" },
         "input": {},
         "risk": { "$ref": "#/$defs/risk" },
-        "approvalId": { "$ref": "#/$defs/idString" },
+        "approvalId": { "$ref": "#/$defs/nullableIdString" },
         "waitCondition": { "type": ["string", "null"] },
         "outcome": { "$ref": "#/$defs/actionOutcome" },
         "expected": { "type": ["string", "null"] },
@@ -425,6 +434,8 @@
       "properties": {
         "id": { "$ref": "#/$defs/idString" },
         "title": { "type": "string" },
+        "type": { "$ref": "#/$defs/scenarioType" },
+        "workflowGoalId": { "$ref": "#/$defs/idString" },
         "description": { "type": ["string", "null"] },
         "preconditions": { "type": "array", "items": { "type": "string" } },
         "steps": {

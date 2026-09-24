@@ -2,3 +2,6 @@ node_modules/
 qa.config.local.json
 .env.local
 qa-runs/*.json
+qa-runs/*.log
+qa-runs/*.png
+artifacts/runs/

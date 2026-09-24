@@ -36,11 +36,43 @@ For an authenticated workflow, provide an approved Playwright storage state:
 npm run gherkin -- --url https://your-application.example feature_specs/<run> --storage-state path/to/state.json
 ```
 
-The runner includes business-level step definitions for authentication,
-navigation, selecting controls, entering field values, and visible text
-assertions. Unsupported or approval-required steps fail explicitly instead of
-being reported as passed. Generated features still require review before
-execution.
+Scenarios tagged `@manual` or `@wip` are skipped by default. Use
+`--include-manual` to run them, `--tags "<expression>"` for a custom Cucumber
+tag filter, and `--parallel <n>` to run scenarios in parallel workers.
+
+The runner defines these business-level steps (see `gherkin-steps.mjs`). The
+feature generator only emits these phrases, and a unit test enforces that:
+
+| Keyword | Step |
+|---------|------|
+| Given | `the user is authenticated` |
+| Given | `the user is on the application entry page` |
+| Given | `the user is on the "<route or URL>" page` |
+| When | `the user selects "<button, link, tab, or menu item>"` |
+| When | `the user selects "<option>" from "<field>"` |
+| When | `the user enters "<value>" in the "<field>" field` |
+| When | `the user enters the approved username in the "<field>" field` |
+| When | `the user enters the approved test value in the "<field>" field` |
+| When | `the user enters an invalid test value in the "<field>" field` |
+| When | `the user clears the "<field>" field` |
+| When | `the user submits the "<button>"` |
+| When | `the user waits until "<text>" is displayed` |
+| Then | `the user sees "<text>"` / `the application displays "<text>"` |
+| Then | `the user sees the "<field>" field` / `the user sees the "<button>" button` |
+| Then | `the user does not see "<text>"` |
+| Then | `the page address contains "<fragment>"` |
+
+Fields are found by label, placeholder, accessible name, or the nearest
+preceding `<label>`. Discovery verifies elements with the same strategies
+(`locators.mjs`), so generated steps resolve the same controls at run time.
+Undefined steps fail the run instead of being reported as passed. Generated
+features still require review before execution.
+
+`the user is authenticated` is application-neutral. It opens the entry URL and,
+if a native login form is present, logs in with the username from
+`QA_USERNAME` (or `authentication.username` in `qa.config.local.json`) and the
+password from `QA_PASSWORD` (or the variable named by `passwordEnv`). It
+succeeds when no password field remains visible. No credentials are built in.
 
 ## Automatic authentication
 
@@ -51,7 +83,7 @@ the ignored `.env.local` file:
 ```powershell
 Copy-Item qa.config.example.json qa.config.local.json
 Set-Content .env.local 'QA_PASSWORD=approved-password'
-npm run auth -- --config qa.config.local.json --storage-state qa-runs/authenticated.json
+npm run auth -- --config qa.config.local.json --storage-state qa-runs/active-auth.json
 ```
 
 The password is never printed or stored in JSON. The generic login adapter
@@ -60,6 +92,11 @@ hard-coded application selectors. SSO, MFA, CAPTCHA, rejected credentials, or
 an ambiguous login form stop the run and require manual authentication. Use the
 resulting storage state with `npm run gherkin` or `npm run pipeline` only when
 the session is approved for that application.
+
+To share the approved session with MCP, save it as
+`qa-runs/active-auth.json`, reload VS Code, and select the
+`playwright-authenticated` server. The plain `playwright` server remains
+unauthenticated and is preferred for public discovery.
 
 ## Validate and execute a complete handoff
 
@@ -74,6 +111,18 @@ npm run pipeline -- --url https://your-application.example \
 Add `--run` to execute the verified features. Without `--run`, the command
 only validates the discovery bundle, renders the workflow report, and verifies
 the Gherkin handoff.
+
+Add `--generate` when the feature directory does not exist and should be
+created automatically from `discovery.json`:
+
+```powershell
+npm run pipeline -- `
+   --url https://your-application.example `
+   --discovery workflow-discovery-runs/<run>/discovery.json `
+   --features feature_specs/<run> `
+   --generate `
+   --run
+```
 
 The URL is supplied only when a run starts. No application credentials,
 cookies, storage state, or tokens are persisted by this engine.

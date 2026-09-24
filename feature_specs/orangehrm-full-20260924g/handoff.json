@@ -1,0 +1,1822 @@
+{
+  "schemaVersion": "1.0.0",
+  "discoveryRunId": "orangehrm-full-discovery-20260924g",
+  "discoveryPath": "E:\\Kovan\\QA_Agent_Version_PLMCP_R_P\\QA_Agent_Version4\\workflow-discovery-runs\\orangehrm-full-discovery-20260924g\\discovery.json",
+  "generatedAt": "2026-09-24T08:38:31.302Z",
+  "sourceIntegrity": {
+    "discoveryJsonSha256": "ea264da0b68e0f81fceda65735d42fb3372c9ad572c43137b7aedd043237fa4f",
+    "verifiedAt": "2026-09-24T08:38:31.306Z"
+  },
+  "features": [
+    {
+      "featureSlug": "log-in-to-the-application",
+      "workflowGoalId": "wg-web-index-php-auth-login",
+      "file": "log-in-to-the-application.feature"
+    },
+    {
+      "featureSlug": "view-dashboard-after-login",
+      "workflowGoalId": "wg-web-index-php-dashboard-index",
+      "file": "view-dashboard-after-login.feature"
+    },
+    {
+      "featureSlug": "open-admin",
+      "workflowGoalId": "wg-web-index-php-admin-viewsystemusers",
+      "file": "open-admin.feature"
+    },
+    {
+      "featureSlug": "open-pim",
+      "workflowGoalId": "wg-web-index-php-pim-viewemployeelist",
+      "file": "open-pim.feature"
+    },
+    {
+      "featureSlug": "open-leave",
+      "workflowGoalId": "wg-web-index-php-leave-viewleavelist",
+      "file": "open-leave.feature"
+    },
+    {
+      "featureSlug": "open-time",
+      "workflowGoalId": "wg-web-index-php-time-viewemployeetimesheet",
+      "file": "open-time.feature"
+    },
+    {
+      "featureSlug": "open-recruitment",
+      "workflowGoalId": "wg-web-index-php-recruitment-viewcandidates",
+      "file": "open-recruitment.feature"
+    },
+    {
+      "featureSlug": "open-my-info",
+      "workflowGoalId": "wg-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "file": "open-my-info.feature"
+    },
+    {
+      "featureSlug": "open-performance",
+      "workflowGoalId": "wg-web-index-php-performance-searchevaluateperformancereview",
+      "file": "open-performance.feature"
+    },
+    {
+      "featureSlug": "open-directory",
+      "workflowGoalId": "wg-web-index-php-directory-viewdirectory",
+      "file": "open-directory.feature"
+    },
+    {
+      "featureSlug": "open-claim",
+      "workflowGoalId": "wg-web-index-php-claim-viewassignclaim",
+      "file": "open-claim.feature"
+    },
+    {
+      "featureSlug": "open-buzz",
+      "workflowGoalId": "wg-web-index-php-buzz-viewbuzz",
+      "file": "open-buzz.feature"
+    },
+    {
+      "featureSlug": "open-contact-details",
+      "workflowGoalId": "wg-web-index-php-pim-contactdetails-empnumber-7",
+      "file": "open-contact-details.feature"
+    },
+    {
+      "featureSlug": "open-emergency-contacts",
+      "workflowGoalId": "wg-web-index-php-pim-viewemergencycontacts-empnumber-7",
+      "file": "open-emergency-contacts.feature"
+    },
+    {
+      "featureSlug": "open-dependents",
+      "workflowGoalId": "wg-web-index-php-pim-viewdependents-empnumber-7",
+      "file": "open-dependents.feature"
+    },
+    {
+      "featureSlug": "open-immigration",
+      "workflowGoalId": "wg-web-index-php-pim-viewimmigration-empnumber-7",
+      "file": "open-immigration.feature"
+    },
+    {
+      "featureSlug": "open-job",
+      "workflowGoalId": "wg-web-index-php-pim-viewjobdetails-empnumber-7",
+      "file": "open-job.feature"
+    },
+    {
+      "featureSlug": "open-salary",
+      "workflowGoalId": "wg-web-index-php-pim-viewsalarylist-empnumber-7",
+      "file": "open-salary.feature"
+    },
+    {
+      "featureSlug": "open-report-to",
+      "workflowGoalId": "wg-web-index-php-pim-viewreporttodetails-empnumber-7",
+      "file": "open-report-to.feature"
+    },
+    {
+      "featureSlug": "open-qualifications",
+      "workflowGoalId": "wg-web-index-php-pim-viewqualifications-empnumber-7",
+      "file": "open-qualifications.feature"
+    },
+    {
+      "featureSlug": "open-memberships",
+      "workflowGoalId": "wg-web-index-php-pim-viewmemberships-empnumber-7",
+      "file": "open-memberships.feature"
+    }
+  ],
+  "traceability": {
+    "log-in-to-the-application|scn-web-index-php-auth-login-valid|1": {
+      "gherkinStep": "Given the user is on the application entry page",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-auth-login",
+      "toStateId": "state-web-index-php-auth-login",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "log-in-to-the-application|scn-web-index-php-auth-login-valid|2": {
+      "gherkinStep": "When the user enters the approved username in the \"Username\" field",
+      "stepType": "When",
+      "actionId": "act-login-username",
+      "fromStateId": "state-web-index-php-auth-login",
+      "toStateId": "state-web-index-php-auth-login",
+      "locatorId": "loc-login-username",
+      "locatorExpression": "page.get_by_label(\"Username\")",
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "log-in-to-the-application|scn-web-index-php-auth-login-valid|3": {
+      "gherkinStep": "And the user enters the approved test value in the \"Password\" field",
+      "stepType": "When",
+      "actionId": "act-login-password",
+      "fromStateId": "state-web-index-php-auth-login",
+      "toStateId": "state-web-index-php-auth-login",
+      "locatorId": "loc-login-password",
+      "locatorExpression": "page.get_by_label(\"Password\")",
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "log-in-to-the-application|scn-web-index-php-auth-login-valid|4": {
+      "gherkinStep": "And the user submits the \"Login\"",
+      "stepType": "When",
+      "actionId": "act-login-submit",
+      "fromStateId": "state-web-index-php-auth-login",
+      "toStateId": "state-web-index-php-dashboard-index",
+      "locatorId": "loc-login-submit",
+      "locatorExpression": "page.get_by_role(\"button\", name=\"Login\")",
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "log-in-to-the-application|scn-web-index-php-auth-login-valid|5": {
+      "gherkinStep": "Then the application displays \"Dashboard\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-auth-login-landing-dashboard",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-auth-login",
+      "locatorId": "loc-web-index-php-auth-login-landing-dashboard",
+      "locatorExpression": "page.get_by_text(\"Dashboard\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "log-in-to-the-application|scn-web-index-php-auth-login-valid|6": {
+      "gherkinStep": "And the page address contains \"/web/index.php/dashboard/index\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-auth-login-landing-address",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-auth-login",
+      "locatorId": "loc-web-index-php-auth-login-landing-address",
+      "locatorExpression": "page.get_by_text(\"/web/index.php/dashboard/index\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "log-in-to-the-application|scn-login-required|1": {
+      "gherkinStep": "Given the user is on the application entry page",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-auth-login",
+      "toStateId": "state-web-index-php-auth-login",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "log-in-to-the-application|scn-login-required|2": {
+      "gherkinStep": "When the user submits the \"Login\"",
+      "stepType": "When",
+      "actionId": "act-login-submit-empty",
+      "fromStateId": "state-web-index-php-auth-login",
+      "toStateId": "state-web-index-php-auth-login",
+      "locatorId": "loc-login-submit-empty",
+      "locatorExpression": "page.get_by_role(\"button\", name=\"Login\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-02-login-empty-submit-screenshot",
+        "ev-02-login-empty-submit-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "log-in-to-the-application|scn-login-required|3": {
+      "gherkinStep": "Then the application displays \"Required\"",
+      "stepType": "Then",
+      "actionId": "act-login-message-required",
+      "fromStateId": "state-web-index-php-auth-login",
+      "toStateId": "state-web-index-php-auth-login",
+      "locatorId": "loc-login-message-required",
+      "locatorExpression": "page.get_by_text(\"Required\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-02-login-empty-submit-screenshot",
+        "ev-02-login-empty-submit-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "log-in-to-the-application|scn-login-invalid|1": {
+      "gherkinStep": "Given the user is on the application entry page",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-auth-login",
+      "toStateId": "state-web-index-php-auth-login",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "log-in-to-the-application|scn-login-invalid|2": {
+      "gherkinStep": "When the user enters the approved username in the \"Username\" field",
+      "stepType": "When",
+      "actionId": "act-login-username",
+      "fromStateId": "state-web-index-php-auth-login",
+      "toStateId": "state-web-index-php-auth-login",
+      "locatorId": "loc-login-username",
+      "locatorExpression": "page.get_by_label(\"Username\")",
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "log-in-to-the-application|scn-login-invalid|3": {
+      "gherkinStep": "And the user enters an invalid test value in the \"Password\" field",
+      "stepType": "When",
+      "actionId": "act-login-password-invalid",
+      "fromStateId": "state-web-index-php-auth-login",
+      "toStateId": "state-web-index-php-auth-login",
+      "locatorId": "loc-login-password-invalid",
+      "locatorExpression": "page.get_by_label(\"Password\")",
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "log-in-to-the-application|scn-login-invalid|4": {
+      "gherkinStep": "And the user submits the \"Login\"",
+      "stepType": "When",
+      "actionId": "act-login-submit",
+      "fromStateId": "state-web-index-php-auth-login",
+      "toStateId": "state-web-index-php-dashboard-index",
+      "locatorId": "loc-login-submit",
+      "locatorExpression": "page.get_by_role(\"button\", name=\"Login\")",
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "log-in-to-the-application|scn-login-invalid|5": {
+      "gherkinStep": "Then the application displays \"Invalid credentials\"",
+      "stepType": "Then",
+      "actionId": "act-login-message-invalid-credentials",
+      "fromStateId": "state-web-index-php-auth-login",
+      "toStateId": "state-web-index-php-auth-login",
+      "locatorId": "loc-login-message-invalid-credentials",
+      "locatorExpression": "page.get_by_text(\"Invalid credentials\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-03-login-invalid-screenshot",
+        "ev-03-login-invalid-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "view-dashboard-after-login|scn-web-index-php-dashboard-index-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-dashboard-index",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "view-dashboard-after-login|scn-web-index-php-dashboard-index-open|2": {
+      "gherkinStep": "Then the application displays \"Dashboard\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-dashboard-index-heading-dashboard",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-dashboard-index",
+      "locatorId": "loc-web-index-php-dashboard-index-heading-dashboard",
+      "locatorExpression": "page.get_by_text(\"Dashboard\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-admin|scn-web-index-php-admin-viewsystemusers-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-admin-viewsystemusers",
+      "toStateId": "state-web-index-php-admin-viewsystemusers",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-admin|scn-web-index-php-admin-viewsystemusers-open|2": {
+      "gherkinStep": "When the user selects \"Admin\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-admin",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-admin-viewsystemusers",
+      "locatorId": "loc-web-index-php-dashboard-index-admin",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Admin\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-admin|scn-web-index-php-admin-viewsystemusers-open|3": {
+      "gherkinStep": "Then the application displays \"User Management\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-admin-viewsystemusers-heading-user-management",
+      "fromStateId": "state-web-index-php-admin-viewsystemusers",
+      "toStateId": "state-web-index-php-admin-viewsystemusers",
+      "locatorId": "loc-web-index-php-admin-viewsystemusers-heading-user-management",
+      "locatorExpression": "page.get_by_text(\"User Management\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-05-web-index-php-admin-viewsystemusers-screenshot",
+        "ev-05-web-index-php-admin-viewsystemusers-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-admin|scn-web-index-php-admin-viewsystemusers-open|4": {
+      "gherkinStep": "And the user sees the \"Username\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-admin-viewsystemusers-field-username",
+      "fromStateId": "state-web-index-php-admin-viewsystemusers",
+      "toStateId": "state-web-index-php-admin-viewsystemusers",
+      "locatorId": "loc-web-index-php-admin-viewsystemusers-field-username",
+      "locatorExpression": "page.get_by_label(\"Username\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-05-web-index-php-admin-viewsystemusers-screenshot",
+        "ev-05-web-index-php-admin-viewsystemusers-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-admin|scn-web-index-php-admin-viewsystemusers-open|5": {
+      "gherkinStep": "And the user sees the \"Employee Name\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-admin-viewsystemusers-field-employee-name",
+      "fromStateId": "state-web-index-php-admin-viewsystemusers",
+      "toStateId": "state-web-index-php-admin-viewsystemusers",
+      "locatorId": "loc-web-index-php-admin-viewsystemusers-field-employee-name",
+      "locatorExpression": "page.get_by_label(\"Employee Name\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-05-web-index-php-admin-viewsystemusers-screenshot",
+        "ev-05-web-index-php-admin-viewsystemusers-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-admin|scn-web-index-php-admin-viewsystemusers-open|6": {
+      "gherkinStep": "And the user sees the \"Reset\" button",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-admin-viewsystemusers-button-reset",
+      "fromStateId": "state-web-index-php-admin-viewsystemusers",
+      "toStateId": "state-web-index-php-admin-viewsystemusers",
+      "locatorId": "loc-web-index-php-admin-viewsystemusers-button-reset",
+      "locatorExpression": "page.get_by_role(\"button\", name=\"Reset\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-05-web-index-php-admin-viewsystemusers-screenshot",
+        "ev-05-web-index-php-admin-viewsystemusers-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-pim|scn-web-index-php-pim-viewemployeelist-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-pim-viewemployeelist",
+      "toStateId": "state-web-index-php-pim-viewemployeelist",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-pim|scn-web-index-php-pim-viewemployeelist-open|2": {
+      "gherkinStep": "When the user selects \"PIM\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-pim",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-pim-viewemployeelist",
+      "locatorId": "loc-web-index-php-dashboard-index-pim",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"PIM\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-pim|scn-web-index-php-pim-viewemployeelist-open|3": {
+      "gherkinStep": "Then the application displays \"Employee Information\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewemployeelist-heading-employee-information",
+      "fromStateId": "state-web-index-php-pim-viewemployeelist",
+      "toStateId": "state-web-index-php-pim-viewemployeelist",
+      "locatorId": "loc-web-index-php-pim-viewemployeelist-heading-employee-information",
+      "locatorExpression": "page.get_by_text(\"Employee Information\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-06-web-index-php-pim-viewemployeelist-screenshot",
+        "ev-06-web-index-php-pim-viewemployeelist-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-pim|scn-web-index-php-pim-viewemployeelist-open|4": {
+      "gherkinStep": "And the user sees the \"Employee Name\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewemployeelist-field-employee-name",
+      "fromStateId": "state-web-index-php-pim-viewemployeelist",
+      "toStateId": "state-web-index-php-pim-viewemployeelist",
+      "locatorId": "loc-web-index-php-pim-viewemployeelist-field-employee-name",
+      "locatorExpression": "page.get_by_label(\"Employee Name\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-06-web-index-php-pim-viewemployeelist-screenshot",
+        "ev-06-web-index-php-pim-viewemployeelist-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-pim|scn-web-index-php-pim-viewemployeelist-open|5": {
+      "gherkinStep": "And the user sees the \"Employee Id\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewemployeelist-field-employee-id",
+      "fromStateId": "state-web-index-php-pim-viewemployeelist",
+      "toStateId": "state-web-index-php-pim-viewemployeelist",
+      "locatorId": "loc-web-index-php-pim-viewemployeelist-field-employee-id",
+      "locatorExpression": "page.get_by_label(\"Employee Id\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-06-web-index-php-pim-viewemployeelist-screenshot",
+        "ev-06-web-index-php-pim-viewemployeelist-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-pim|scn-web-index-php-pim-viewemployeelist-open|6": {
+      "gherkinStep": "And the user sees the \"Reset\" button",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewemployeelist-button-reset",
+      "fromStateId": "state-web-index-php-pim-viewemployeelist",
+      "toStateId": "state-web-index-php-pim-viewemployeelist",
+      "locatorId": "loc-web-index-php-pim-viewemployeelist-button-reset",
+      "locatorExpression": "page.get_by_role(\"button\", name=\"Reset\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-06-web-index-php-pim-viewemployeelist-screenshot",
+        "ev-06-web-index-php-pim-viewemployeelist-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-leave|scn-web-index-php-leave-viewleavelist-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-leave-viewleavelist",
+      "toStateId": "state-web-index-php-leave-viewleavelist",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-leave|scn-web-index-php-leave-viewleavelist-open|2": {
+      "gherkinStep": "When the user selects \"Leave\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-leave",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-leave-viewleavelist",
+      "locatorId": "loc-web-index-php-dashboard-index-leave",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Leave\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-leave|scn-web-index-php-leave-viewleavelist-open|3": {
+      "gherkinStep": "Then the application displays \"Leave List\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-leave-viewleavelist-heading-leave-list",
+      "fromStateId": "state-web-index-php-leave-viewleavelist",
+      "toStateId": "state-web-index-php-leave-viewleavelist",
+      "locatorId": "loc-web-index-php-leave-viewleavelist-heading-leave-list",
+      "locatorExpression": "page.get_by_text(\"Leave List\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-07-web-index-php-leave-viewleavelist-screenshot",
+        "ev-07-web-index-php-leave-viewleavelist-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-leave|scn-web-index-php-leave-viewleavelist-open|4": {
+      "gherkinStep": "And the user sees the \"From Date\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-leave-viewleavelist-field-from-date",
+      "fromStateId": "state-web-index-php-leave-viewleavelist",
+      "toStateId": "state-web-index-php-leave-viewleavelist",
+      "locatorId": "loc-web-index-php-leave-viewleavelist-field-from-date",
+      "locatorExpression": "page.get_by_label(\"From Date\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-07-web-index-php-leave-viewleavelist-screenshot",
+        "ev-07-web-index-php-leave-viewleavelist-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-leave|scn-web-index-php-leave-viewleavelist-open|5": {
+      "gherkinStep": "And the user sees the \"To Date\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-leave-viewleavelist-field-to-date",
+      "fromStateId": "state-web-index-php-leave-viewleavelist",
+      "toStateId": "state-web-index-php-leave-viewleavelist",
+      "locatorId": "loc-web-index-php-leave-viewleavelist-field-to-date",
+      "locatorExpression": "page.get_by_label(\"To Date\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-07-web-index-php-leave-viewleavelist-screenshot",
+        "ev-07-web-index-php-leave-viewleavelist-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-leave|scn-web-index-php-leave-viewleavelist-open|6": {
+      "gherkinStep": "And the user sees the \"Reset\" button",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-leave-viewleavelist-button-reset",
+      "fromStateId": "state-web-index-php-leave-viewleavelist",
+      "toStateId": "state-web-index-php-leave-viewleavelist",
+      "locatorId": "loc-web-index-php-leave-viewleavelist-button-reset",
+      "locatorExpression": "page.get_by_role(\"button\", name=\"Reset\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-07-web-index-php-leave-viewleavelist-screenshot",
+        "ev-07-web-index-php-leave-viewleavelist-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-time|scn-web-index-php-time-viewemployeetimesheet-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-time-viewemployeetimesheet",
+      "toStateId": "state-web-index-php-time-viewemployeetimesheet",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-time|scn-web-index-php-time-viewemployeetimesheet-open|2": {
+      "gherkinStep": "When the user selects \"Time\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-time",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-time-viewemployeetimesheet",
+      "locatorId": "loc-web-index-php-dashboard-index-time",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Time\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-time|scn-web-index-php-time-viewemployeetimesheet-open|3": {
+      "gherkinStep": "Then the application displays \"Timesheets\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-time-viewemployeetimesheet-heading-timesheets",
+      "fromStateId": "state-web-index-php-time-viewemployeetimesheet",
+      "toStateId": "state-web-index-php-time-viewemployeetimesheet",
+      "locatorId": "loc-web-index-php-time-viewemployeetimesheet-heading-timesheets",
+      "locatorExpression": "page.get_by_text(\"Timesheets\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-08-web-index-php-time-viewemployeetimesheet-screenshot",
+        "ev-08-web-index-php-time-viewemployeetimesheet-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-time|scn-web-index-php-time-viewemployeetimesheet-open|4": {
+      "gherkinStep": "And the user sees the \"Employee Name\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-time-viewemployeetimesheet-field-employee-name",
+      "fromStateId": "state-web-index-php-time-viewemployeetimesheet",
+      "toStateId": "state-web-index-php-time-viewemployeetimesheet",
+      "locatorId": "loc-web-index-php-time-viewemployeetimesheet-field-employee-name",
+      "locatorExpression": "page.get_by_label(\"Employee Name\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-08-web-index-php-time-viewemployeetimesheet-screenshot",
+        "ev-08-web-index-php-time-viewemployeetimesheet-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-time|scn-web-index-php-time-viewemployeetimesheet-open|5": {
+      "gherkinStep": "And the user sees the \"View\" button",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-time-viewemployeetimesheet-button-view",
+      "fromStateId": "state-web-index-php-time-viewemployeetimesheet",
+      "toStateId": "state-web-index-php-time-viewemployeetimesheet",
+      "locatorId": "loc-web-index-php-time-viewemployeetimesheet-button-view",
+      "locatorExpression": "page.get_by_role(\"button\", name=\"View\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-08-web-index-php-time-viewemployeetimesheet-screenshot",
+        "ev-08-web-index-php-time-viewemployeetimesheet-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-recruitment|scn-web-index-php-recruitment-viewcandidates-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-recruitment-viewcandidates",
+      "toStateId": "state-web-index-php-recruitment-viewcandidates",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-recruitment|scn-web-index-php-recruitment-viewcandidates-open|2": {
+      "gherkinStep": "When the user selects \"Recruitment\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-recruitment",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-recruitment-viewcandidates",
+      "locatorId": "loc-web-index-php-dashboard-index-recruitment",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Recruitment\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-recruitment|scn-web-index-php-recruitment-viewcandidates-open|3": {
+      "gherkinStep": "Then the application displays \"Candidates\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-recruitment-viewcandidates-heading-candidates",
+      "fromStateId": "state-web-index-php-recruitment-viewcandidates",
+      "toStateId": "state-web-index-php-recruitment-viewcandidates",
+      "locatorId": "loc-web-index-php-recruitment-viewcandidates-heading-candidates",
+      "locatorExpression": "page.get_by_text(\"Candidates\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-09-web-index-php-recruitment-viewcandidates-screenshot",
+        "ev-09-web-index-php-recruitment-viewcandidates-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-recruitment|scn-web-index-php-recruitment-viewcandidates-open|4": {
+      "gherkinStep": "And the user sees the \"Candidate Name\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-recruitment-viewcandidates-field-candidate-name",
+      "fromStateId": "state-web-index-php-recruitment-viewcandidates",
+      "toStateId": "state-web-index-php-recruitment-viewcandidates",
+      "locatorId": "loc-web-index-php-recruitment-viewcandidates-field-candidate-name",
+      "locatorExpression": "page.get_by_label(\"Candidate Name\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-09-web-index-php-recruitment-viewcandidates-screenshot",
+        "ev-09-web-index-php-recruitment-viewcandidates-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-recruitment|scn-web-index-php-recruitment-viewcandidates-open|5": {
+      "gherkinStep": "And the user sees the \"Keywords\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-recruitment-viewcandidates-field-keywords",
+      "fromStateId": "state-web-index-php-recruitment-viewcandidates",
+      "toStateId": "state-web-index-php-recruitment-viewcandidates",
+      "locatorId": "loc-web-index-php-recruitment-viewcandidates-field-keywords",
+      "locatorExpression": "page.get_by_label(\"Keywords\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-09-web-index-php-recruitment-viewcandidates-screenshot",
+        "ev-09-web-index-php-recruitment-viewcandidates-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-recruitment|scn-web-index-php-recruitment-viewcandidates-open|6": {
+      "gherkinStep": "And the user sees the \"Reset\" button",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-recruitment-viewcandidates-button-reset",
+      "fromStateId": "state-web-index-php-recruitment-viewcandidates",
+      "toStateId": "state-web-index-php-recruitment-viewcandidates",
+      "locatorId": "loc-web-index-php-recruitment-viewcandidates-button-reset",
+      "locatorExpression": "page.get_by_role(\"button\", name=\"Reset\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-09-web-index-php-recruitment-viewcandidates-screenshot",
+        "ev-09-web-index-php-recruitment-viewcandidates-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-my-info|scn-web-index-php-pim-viewpersonaldetails-empnumber-7-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-my-info|scn-web-index-php-pim-viewpersonaldetails-empnumber-7-open|2": {
+      "gherkinStep": "When the user selects \"My Info\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-my-info",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "locatorId": "loc-web-index-php-dashboard-index-my-info",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"My Info\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-my-info|scn-web-index-php-pim-viewpersonaldetails-empnumber-7-open|3": {
+      "gherkinStep": "Then the application displays \"Personal Details\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewpersonaldetails-empnumber-7-heading-personal-details",
+      "fromStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewpersonaldetails-empnumber-7-heading-personal-details",
+      "locatorExpression": "page.get_by_text(\"Personal Details\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-screenshot",
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-my-info|scn-web-index-php-pim-viewpersonaldetails-empnumber-7-open|4": {
+      "gherkinStep": "And the user sees the \"Employee Full Name\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewpersonaldetails-empnumber-7-field-employee-full-name",
+      "fromStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewpersonaldetails-empnumber-7-field-employee-full-name",
+      "locatorExpression": "page.get_by_label(\"Employee Full Name\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-screenshot",
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-my-info|scn-web-index-php-pim-viewpersonaldetails-empnumber-7-open|5": {
+      "gherkinStep": "And the user sees the \"Employee Id\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewpersonaldetails-empnumber-7-field-employee-id",
+      "fromStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewpersonaldetails-empnumber-7-field-employee-id",
+      "locatorExpression": "page.get_by_label(\"Employee Id\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-screenshot",
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-performance|scn-web-index-php-performance-searchevaluateperformancereview-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-performance-searchevaluateperformancereview",
+      "toStateId": "state-web-index-php-performance-searchevaluateperformancereview",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-performance|scn-web-index-php-performance-searchevaluateperformancereview-open|2": {
+      "gherkinStep": "When the user selects \"Performance\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-performance",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-performance-searchevaluateperformancereview",
+      "locatorId": "loc-web-index-php-dashboard-index-performance",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Performance\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-performance|scn-web-index-php-performance-searchevaluateperformancereview-open|3": {
+      "gherkinStep": "Then the application displays \"Manage Reviews\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-performance-searchevaluateperformancereview-heading-manage-reviews",
+      "fromStateId": "state-web-index-php-performance-searchevaluateperformancereview",
+      "toStateId": "state-web-index-php-performance-searchevaluateperformancereview",
+      "locatorId": "loc-web-index-php-performance-searchevaluateperformancereview-heading-manage-reviews",
+      "locatorExpression": "page.get_by_text(\"Manage Reviews\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-11-web-index-php-performance-searchevaluateperformancereview-screenshot",
+        "ev-11-web-index-php-performance-searchevaluateperformancereview-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-performance|scn-web-index-php-performance-searchevaluateperformancereview-open|4": {
+      "gherkinStep": "And the user sees the \"Employee Name\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-performance-searchevaluateperformancereview-field-employee-name",
+      "fromStateId": "state-web-index-php-performance-searchevaluateperformancereview",
+      "toStateId": "state-web-index-php-performance-searchevaluateperformancereview",
+      "locatorId": "loc-web-index-php-performance-searchevaluateperformancereview-field-employee-name",
+      "locatorExpression": "page.get_by_label(\"Employee Name\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-11-web-index-php-performance-searchevaluateperformancereview-screenshot",
+        "ev-11-web-index-php-performance-searchevaluateperformancereview-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-performance|scn-web-index-php-performance-searchevaluateperformancereview-open|5": {
+      "gherkinStep": "And the user sees the \"From Date\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-performance-searchevaluateperformancereview-field-from-date",
+      "fromStateId": "state-web-index-php-performance-searchevaluateperformancereview",
+      "toStateId": "state-web-index-php-performance-searchevaluateperformancereview",
+      "locatorId": "loc-web-index-php-performance-searchevaluateperformancereview-field-from-date",
+      "locatorExpression": "page.get_by_label(\"From Date\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-11-web-index-php-performance-searchevaluateperformancereview-screenshot",
+        "ev-11-web-index-php-performance-searchevaluateperformancereview-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-performance|scn-web-index-php-performance-searchevaluateperformancereview-open|6": {
+      "gherkinStep": "And the user sees the \"Reset\" button",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-performance-searchevaluateperformancereview-button-reset",
+      "fromStateId": "state-web-index-php-performance-searchevaluateperformancereview",
+      "toStateId": "state-web-index-php-performance-searchevaluateperformancereview",
+      "locatorId": "loc-web-index-php-performance-searchevaluateperformancereview-button-reset",
+      "locatorExpression": "page.get_by_role(\"button\", name=\"Reset\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-11-web-index-php-performance-searchevaluateperformancereview-screenshot",
+        "ev-11-web-index-php-performance-searchevaluateperformancereview-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-directory|scn-web-index-php-directory-viewdirectory-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-directory-viewdirectory",
+      "toStateId": "state-web-index-php-directory-viewdirectory",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-directory|scn-web-index-php-directory-viewdirectory-open|2": {
+      "gherkinStep": "When the user selects \"Directory\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-directory",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-directory-viewdirectory",
+      "locatorId": "loc-web-index-php-dashboard-index-directory",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Directory\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-directory|scn-web-index-php-directory-viewdirectory-open|3": {
+      "gherkinStep": "Then the application displays \"Directory\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-directory-viewdirectory-heading-directory",
+      "fromStateId": "state-web-index-php-directory-viewdirectory",
+      "toStateId": "state-web-index-php-directory-viewdirectory",
+      "locatorId": "loc-web-index-php-directory-viewdirectory-heading-directory",
+      "locatorExpression": "page.get_by_text(\"Directory\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-12-web-index-php-directory-viewdirectory-screenshot",
+        "ev-12-web-index-php-directory-viewdirectory-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-directory|scn-web-index-php-directory-viewdirectory-open|4": {
+      "gherkinStep": "And the user sees the \"Employee Name\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-directory-viewdirectory-field-employee-name",
+      "fromStateId": "state-web-index-php-directory-viewdirectory",
+      "toStateId": "state-web-index-php-directory-viewdirectory",
+      "locatorId": "loc-web-index-php-directory-viewdirectory-field-employee-name",
+      "locatorExpression": "page.get_by_label(\"Employee Name\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-12-web-index-php-directory-viewdirectory-screenshot",
+        "ev-12-web-index-php-directory-viewdirectory-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-directory|scn-web-index-php-directory-viewdirectory-open|5": {
+      "gherkinStep": "And the user sees the \"Reset\" button",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-directory-viewdirectory-button-reset",
+      "fromStateId": "state-web-index-php-directory-viewdirectory",
+      "toStateId": "state-web-index-php-directory-viewdirectory",
+      "locatorId": "loc-web-index-php-directory-viewdirectory-button-reset",
+      "locatorExpression": "page.get_by_role(\"button\", name=\"Reset\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-12-web-index-php-directory-viewdirectory-screenshot",
+        "ev-12-web-index-php-directory-viewdirectory-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-claim|scn-web-index-php-claim-viewassignclaim-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-claim-viewassignclaim",
+      "toStateId": "state-web-index-php-claim-viewassignclaim",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-claim|scn-web-index-php-claim-viewassignclaim-open|2": {
+      "gherkinStep": "When the user selects \"Claim\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-claim",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-claim-viewassignclaim",
+      "locatorId": "loc-web-index-php-dashboard-index-claim",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Claim\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-claim|scn-web-index-php-claim-viewassignclaim-open|3": {
+      "gherkinStep": "Then the application displays \"Employee Claims\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-claim-viewassignclaim-heading-employee-claims",
+      "fromStateId": "state-web-index-php-claim-viewassignclaim",
+      "toStateId": "state-web-index-php-claim-viewassignclaim",
+      "locatorId": "loc-web-index-php-claim-viewassignclaim-heading-employee-claims",
+      "locatorExpression": "page.get_by_text(\"Employee Claims\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-13-web-index-php-claim-viewassignclaim-screenshot",
+        "ev-13-web-index-php-claim-viewassignclaim-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-claim|scn-web-index-php-claim-viewassignclaim-open|4": {
+      "gherkinStep": "And the user sees the \"Employee Name\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-claim-viewassignclaim-field-employee-name",
+      "fromStateId": "state-web-index-php-claim-viewassignclaim",
+      "toStateId": "state-web-index-php-claim-viewassignclaim",
+      "locatorId": "loc-web-index-php-claim-viewassignclaim-field-employee-name",
+      "locatorExpression": "page.get_by_label(\"Employee Name\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-13-web-index-php-claim-viewassignclaim-screenshot",
+        "ev-13-web-index-php-claim-viewassignclaim-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-claim|scn-web-index-php-claim-viewassignclaim-open|5": {
+      "gherkinStep": "And the user sees the \"Reference Id\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-claim-viewassignclaim-field-reference-id",
+      "fromStateId": "state-web-index-php-claim-viewassignclaim",
+      "toStateId": "state-web-index-php-claim-viewassignclaim",
+      "locatorId": "loc-web-index-php-claim-viewassignclaim-field-reference-id",
+      "locatorExpression": "page.get_by_label(\"Reference Id\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-13-web-index-php-claim-viewassignclaim-screenshot",
+        "ev-13-web-index-php-claim-viewassignclaim-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-claim|scn-web-index-php-claim-viewassignclaim-open|6": {
+      "gherkinStep": "And the user sees the \"Reset\" button",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-claim-viewassignclaim-button-reset",
+      "fromStateId": "state-web-index-php-claim-viewassignclaim",
+      "toStateId": "state-web-index-php-claim-viewassignclaim",
+      "locatorId": "loc-web-index-php-claim-viewassignclaim-button-reset",
+      "locatorExpression": "page.get_by_role(\"button\", name=\"Reset\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-13-web-index-php-claim-viewassignclaim-screenshot",
+        "ev-13-web-index-php-claim-viewassignclaim-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-buzz|scn-web-index-php-buzz-viewbuzz-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-buzz-viewbuzz",
+      "toStateId": "state-web-index-php-buzz-viewbuzz",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-buzz|scn-web-index-php-buzz-viewbuzz-open|2": {
+      "gherkinStep": "When the user selects \"Buzz\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-buzz",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-buzz-viewbuzz",
+      "locatorId": "loc-web-index-php-dashboard-index-buzz",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Buzz\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-buzz|scn-web-index-php-buzz-viewbuzz-open|3": {
+      "gherkinStep": "Then the application displays \"Buzz\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-buzz-viewbuzz-heading-buzz",
+      "fromStateId": "state-web-index-php-buzz-viewbuzz",
+      "toStateId": "state-web-index-php-buzz-viewbuzz",
+      "locatorId": "loc-web-index-php-buzz-viewbuzz-heading-buzz",
+      "locatorExpression": "page.get_by_text(\"Buzz\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-14-web-index-php-buzz-viewbuzz-screenshot",
+        "ev-14-web-index-php-buzz-viewbuzz-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-buzz|scn-web-index-php-buzz-viewbuzz-open|4": {
+      "gherkinStep": "And the user sees the \"What's on your mind?\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-buzz-viewbuzz-field-what-s-on-your-mind",
+      "fromStateId": "state-web-index-php-buzz-viewbuzz",
+      "toStateId": "state-web-index-php-buzz-viewbuzz",
+      "locatorId": "loc-web-index-php-buzz-viewbuzz-field-what-s-on-your-mind",
+      "locatorExpression": "page.get_by_label(\"What's on your mind?\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-14-web-index-php-buzz-viewbuzz-screenshot",
+        "ev-14-web-index-php-buzz-viewbuzz-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-buzz|scn-web-index-php-buzz-viewbuzz-open|5": {
+      "gherkinStep": "And the user sees the \"Post\" button",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-buzz-viewbuzz-button-post",
+      "fromStateId": "state-web-index-php-buzz-viewbuzz",
+      "toStateId": "state-web-index-php-buzz-viewbuzz",
+      "locatorId": "loc-web-index-php-buzz-viewbuzz-button-post",
+      "locatorExpression": "page.get_by_role(\"button\", name=\"Post\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-14-web-index-php-buzz-viewbuzz-screenshot",
+        "ev-14-web-index-php-buzz-viewbuzz-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-contact-details|scn-web-index-php-pim-contactdetails-empnumber-7-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-pim-contactdetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-contactdetails-empnumber-7",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-contact-details|scn-web-index-php-pim-contactdetails-empnumber-7-open|2": {
+      "gherkinStep": "When the user selects \"My Info\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-my-info",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "locatorId": "loc-web-index-php-dashboard-index-my-info",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"My Info\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-contact-details|scn-web-index-php-pim-contactdetails-empnumber-7-open|3": {
+      "gherkinStep": "And the user selects \"Contact Details\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-pim-viewpersonaldetails-empnumber-7-contact-details",
+      "fromStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-contactdetails-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewpersonaldetails-empnumber-7-contact-details",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Contact Details\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-screenshot",
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-contact-details|scn-web-index-php-pim-contactdetails-empnumber-7-open|4": {
+      "gherkinStep": "Then the application displays \"Address\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-contactdetails-empnumber-7-heading-address",
+      "fromStateId": "state-web-index-php-pim-contactdetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-contactdetails-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-contactdetails-empnumber-7-heading-address",
+      "locatorExpression": "page.get_by_text(\"Address\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-15-web-index-php-pim-contactdetails-empnumber-7-screenshot",
+        "ev-15-web-index-php-pim-contactdetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-contact-details|scn-web-index-php-pim-contactdetails-empnumber-7-open|5": {
+      "gherkinStep": "And the user sees the \"Street 1\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-contactdetails-empnumber-7-field-street-1",
+      "fromStateId": "state-web-index-php-pim-contactdetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-contactdetails-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-contactdetails-empnumber-7-field-street-1",
+      "locatorExpression": "page.get_by_label(\"Street 1\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-15-web-index-php-pim-contactdetails-empnumber-7-screenshot",
+        "ev-15-web-index-php-pim-contactdetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-contact-details|scn-web-index-php-pim-contactdetails-empnumber-7-open|6": {
+      "gherkinStep": "And the user sees the \"Street 2\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-contactdetails-empnumber-7-field-street-2",
+      "fromStateId": "state-web-index-php-pim-contactdetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-contactdetails-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-contactdetails-empnumber-7-field-street-2",
+      "locatorExpression": "page.get_by_label(\"Street 2\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-15-web-index-php-pim-contactdetails-empnumber-7-screenshot",
+        "ev-15-web-index-php-pim-contactdetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-emergency-contacts|scn-web-index-php-pim-viewemergencycontacts-empnumber-7-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-pim-viewemergencycontacts-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewemergencycontacts-empnumber-7",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-emergency-contacts|scn-web-index-php-pim-viewemergencycontacts-empnumber-7-open|2": {
+      "gherkinStep": "When the user selects \"My Info\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-my-info",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "locatorId": "loc-web-index-php-dashboard-index-my-info",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"My Info\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-emergency-contacts|scn-web-index-php-pim-viewemergencycontacts-empnumber-7-open|3": {
+      "gherkinStep": "And the user selects \"Emergency Contacts\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-pim-viewpersonaldetails-empnumber-7-emergency-contacts",
+      "fromStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewemergencycontacts-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewpersonaldetails-empnumber-7-emergency-contacts",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Emergency Contacts\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-screenshot",
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-emergency-contacts|scn-web-index-php-pim-viewemergencycontacts-empnumber-7-open|4": {
+      "gherkinStep": "Then the application displays \"Assigned Emergency Contacts\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewemergencycontacts-empnumber-7-heading-assigned-emergency-contacts",
+      "fromStateId": "state-web-index-php-pim-viewemergencycontacts-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewemergencycontacts-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewemergencycontacts-empnumber-7-heading-assigned-emergency-contacts",
+      "locatorExpression": "page.get_by_text(\"Assigned Emergency Contacts\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-16-web-index-php-pim-viewemergencycontacts-empnumber-7-screenshot",
+        "ev-16-web-index-php-pim-viewemergencycontacts-empnumber-7-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-dependents|scn-web-index-php-pim-viewdependents-empnumber-7-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-pim-viewdependents-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewdependents-empnumber-7",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-dependents|scn-web-index-php-pim-viewdependents-empnumber-7-open|2": {
+      "gherkinStep": "When the user selects \"My Info\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-my-info",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "locatorId": "loc-web-index-php-dashboard-index-my-info",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"My Info\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-dependents|scn-web-index-php-pim-viewdependents-empnumber-7-open|3": {
+      "gherkinStep": "And the user selects \"Dependents\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-pim-viewpersonaldetails-empnumber-7-dependents",
+      "fromStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewdependents-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewpersonaldetails-empnumber-7-dependents",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Dependents\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-screenshot",
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-dependents|scn-web-index-php-pim-viewdependents-empnumber-7-open|4": {
+      "gherkinStep": "Then the application displays \"Assigned Dependents\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewdependents-empnumber-7-heading-assigned-dependents",
+      "fromStateId": "state-web-index-php-pim-viewdependents-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewdependents-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewdependents-empnumber-7-heading-assigned-dependents",
+      "locatorExpression": "page.get_by_text(\"Assigned Dependents\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-17-web-index-php-pim-viewdependents-empnumber-7-screenshot",
+        "ev-17-web-index-php-pim-viewdependents-empnumber-7-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-immigration|scn-web-index-php-pim-viewimmigration-empnumber-7-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-pim-viewimmigration-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewimmigration-empnumber-7",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-immigration|scn-web-index-php-pim-viewimmigration-empnumber-7-open|2": {
+      "gherkinStep": "When the user selects \"My Info\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-my-info",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "locatorId": "loc-web-index-php-dashboard-index-my-info",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"My Info\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-immigration|scn-web-index-php-pim-viewimmigration-empnumber-7-open|3": {
+      "gherkinStep": "And the user selects \"Immigration\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-pim-viewpersonaldetails-empnumber-7-immigration",
+      "fromStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewimmigration-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewpersonaldetails-empnumber-7-immigration",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Immigration\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-screenshot",
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-immigration|scn-web-index-php-pim-viewimmigration-empnumber-7-open|4": {
+      "gherkinStep": "Then the application displays \"Assigned Immigration Records\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewimmigration-empnumber-7-heading-assigned-immigration-records",
+      "fromStateId": "state-web-index-php-pim-viewimmigration-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewimmigration-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewimmigration-empnumber-7-heading-assigned-immigration-records",
+      "locatorExpression": "page.get_by_text(\"Assigned Immigration Records\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-18-web-index-php-pim-viewimmigration-empnumber-7-screenshot",
+        "ev-18-web-index-php-pim-viewimmigration-empnumber-7-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-job|scn-web-index-php-pim-viewjobdetails-empnumber-7-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-pim-viewjobdetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewjobdetails-empnumber-7",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-job|scn-web-index-php-pim-viewjobdetails-empnumber-7-open|2": {
+      "gherkinStep": "When the user selects \"My Info\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-my-info",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "locatorId": "loc-web-index-php-dashboard-index-my-info",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"My Info\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-job|scn-web-index-php-pim-viewjobdetails-empnumber-7-open|3": {
+      "gherkinStep": "And the user selects \"Job\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-pim-viewpersonaldetails-empnumber-7-job",
+      "fromStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewjobdetails-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewpersonaldetails-empnumber-7-job",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Job\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-screenshot",
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-job|scn-web-index-php-pim-viewjobdetails-empnumber-7-open|4": {
+      "gherkinStep": "Then the application displays \"Job Details\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewjobdetails-empnumber-7-heading-job-details",
+      "fromStateId": "state-web-index-php-pim-viewjobdetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewjobdetails-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewjobdetails-empnumber-7-heading-job-details",
+      "locatorExpression": "page.get_by_text(\"Job Details\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-19-web-index-php-pim-viewjobdetails-empnumber-7-screenshot",
+        "ev-19-web-index-php-pim-viewjobdetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-job|scn-web-index-php-pim-viewjobdetails-empnumber-7-open|5": {
+      "gherkinStep": "And the user sees the \"Joined Date\" field",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewjobdetails-empnumber-7-field-joined-date",
+      "fromStateId": "state-web-index-php-pim-viewjobdetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewjobdetails-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewjobdetails-empnumber-7-field-joined-date",
+      "locatorExpression": "page.get_by_label(\"Joined Date\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-19-web-index-php-pim-viewjobdetails-empnumber-7-screenshot",
+        "ev-19-web-index-php-pim-viewjobdetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-salary|scn-web-index-php-pim-viewsalarylist-empnumber-7-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-pim-viewsalarylist-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewsalarylist-empnumber-7",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-salary|scn-web-index-php-pim-viewsalarylist-empnumber-7-open|2": {
+      "gherkinStep": "When the user selects \"My Info\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-my-info",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "locatorId": "loc-web-index-php-dashboard-index-my-info",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"My Info\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-salary|scn-web-index-php-pim-viewsalarylist-empnumber-7-open|3": {
+      "gherkinStep": "And the user selects \"Salary\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-pim-viewpersonaldetails-empnumber-7-salary",
+      "fromStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewsalarylist-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewpersonaldetails-empnumber-7-salary",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Salary\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-screenshot",
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-salary|scn-web-index-php-pim-viewsalarylist-empnumber-7-open|4": {
+      "gherkinStep": "Then the application displays \"Assigned Salary Components\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewsalarylist-empnumber-7-heading-assigned-salary-components",
+      "fromStateId": "state-web-index-php-pim-viewsalarylist-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewsalarylist-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewsalarylist-empnumber-7-heading-assigned-salary-components",
+      "locatorExpression": "page.get_by_text(\"Assigned Salary Components\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-20-web-index-php-pim-viewsalarylist-empnumber-7-screenshot",
+        "ev-20-web-index-php-pim-viewsalarylist-empnumber-7-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-report-to|scn-web-index-php-pim-viewreporttodetails-empnumber-7-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-pim-viewreporttodetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewreporttodetails-empnumber-7",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-report-to|scn-web-index-php-pim-viewreporttodetails-empnumber-7-open|2": {
+      "gherkinStep": "When the user selects \"My Info\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-my-info",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "locatorId": "loc-web-index-php-dashboard-index-my-info",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"My Info\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-report-to|scn-web-index-php-pim-viewreporttodetails-empnumber-7-open|3": {
+      "gherkinStep": "And the user selects \"Report-to\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-pim-viewpersonaldetails-empnumber-7-report-to",
+      "fromStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewreporttodetails-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewpersonaldetails-empnumber-7-report-to",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Report-to\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-screenshot",
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-report-to|scn-web-index-php-pim-viewreporttodetails-empnumber-7-open|4": {
+      "gherkinStep": "Then the application displays \"Report to\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewreporttodetails-empnumber-7-heading-report-to",
+      "fromStateId": "state-web-index-php-pim-viewreporttodetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewreporttodetails-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewreporttodetails-empnumber-7-heading-report-to",
+      "locatorExpression": "page.get_by_text(\"Report to\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-21-web-index-php-pim-viewreporttodetails-empnumber-7-screenshot",
+        "ev-21-web-index-php-pim-viewreporttodetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-qualifications|scn-web-index-php-pim-viewqualifications-empnumber-7-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-pim-viewqualifications-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewqualifications-empnumber-7",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-qualifications|scn-web-index-php-pim-viewqualifications-empnumber-7-open|2": {
+      "gherkinStep": "When the user selects \"My Info\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-my-info",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "locatorId": "loc-web-index-php-dashboard-index-my-info",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"My Info\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-qualifications|scn-web-index-php-pim-viewqualifications-empnumber-7-open|3": {
+      "gherkinStep": "And the user selects \"Qualifications\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-pim-viewpersonaldetails-empnumber-7-qualifications",
+      "fromStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewqualifications-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewpersonaldetails-empnumber-7-qualifications",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Qualifications\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-screenshot",
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-qualifications|scn-web-index-php-pim-viewqualifications-empnumber-7-open|4": {
+      "gherkinStep": "Then the application displays \"Work Experience\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewqualifications-empnumber-7-heading-work-experience",
+      "fromStateId": "state-web-index-php-pim-viewqualifications-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewqualifications-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewqualifications-empnumber-7-heading-work-experience",
+      "locatorExpression": "page.get_by_text(\"Work Experience\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-22-web-index-php-pim-viewqualifications-empnumber-7-screenshot",
+        "ev-22-web-index-php-pim-viewqualifications-empnumber-7-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-memberships|scn-web-index-php-pim-viewmemberships-empnumber-7-open|1": {
+      "gherkinStep": "Given the user is authenticated",
+      "stepType": "Given",
+      "actionId": null,
+      "fromStateId": "state-web-index-php-pim-viewmemberships-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewmemberships-empnumber-7",
+      "locatorId": null,
+      "locatorExpression": null,
+      "requirementIds": [],
+      "evidenceIds": [],
+      "waitCondition": null,
+      "status": "verified"
+    },
+    "open-memberships|scn-web-index-php-pim-viewmemberships-empnumber-7-open|2": {
+      "gherkinStep": "When the user selects \"My Info\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-dashboard-index-my-info",
+      "fromStateId": "state-web-index-php-dashboard-index",
+      "toStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "locatorId": "loc-web-index-php-dashboard-index-my-info",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"My Info\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-04-web-index-php-dashboard-index-screenshot",
+        "ev-04-web-index-php-dashboard-index-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-memberships|scn-web-index-php-pim-viewmemberships-empnumber-7-open|3": {
+      "gherkinStep": "And the user selects \"Memberships\"",
+      "stepType": "When",
+      "actionId": "act-web-index-php-pim-viewpersonaldetails-empnumber-7-memberships",
+      "fromStateId": "state-web-index-php-pim-viewpersonaldetails-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewmemberships-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewpersonaldetails-empnumber-7-memberships",
+      "locatorExpression": "page.get_by_role(\"link\", name=\"Memberships\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-screenshot",
+        "ev-10-web-index-php-pim-viewpersonaldetails-empnumber-7-snapshot"
+      ],
+      "waitCondition": "destination DOM loaded",
+      "status": "verified"
+    },
+    "open-memberships|scn-web-index-php-pim-viewmemberships-empnumber-7-open|4": {
+      "gherkinStep": "Then the application displays \"Assigned Memberships\"",
+      "stepType": "Then",
+      "actionId": "act-web-index-php-pim-viewmemberships-empnumber-7-heading-assigned-memberships",
+      "fromStateId": "state-web-index-php-pim-viewmemberships-empnumber-7",
+      "toStateId": "state-web-index-php-pim-viewmemberships-empnumber-7",
+      "locatorId": "loc-web-index-php-pim-viewmemberships-empnumber-7-heading-assigned-memberships",
+      "locatorExpression": "page.get_by_text(\"Assigned Memberships\", exact=True)",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-23-web-index-php-pim-viewmemberships-empnumber-7-screenshot",
+        "ev-23-web-index-php-pim-viewmemberships-empnumber-7-snapshot"
+      ],
+      "waitCondition": null,
+      "status": "verified"
+    }
+  },
+  "counts": {
+    "workflowsIncluded": 21,
+    "featureFiles": 21,
+    "scenarios": 23,
+    "gherkinSteps": 111,
+    "manualScenarios": 0,
+    "wipScenarios": 0,
+    "openQuestions": 1
+  },
+  "readiness": "review_required",
+  "openQuestions": [
+    "Search, create, edit, and delete journeys require approved test data and explicit approval."
+  ],
+  "verification": {}
+}

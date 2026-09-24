@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const runsRoot = join(projectRoot, "qa-runs");
+const playwrightCli = join(projectRoot, "node_modules", "playwright", "cli.js");
 
 function printUsage() {
   console.log(`Universal QA engine
@@ -66,8 +67,10 @@ function parseRecordArgs(args) {
 }
 
 function runPlaywright(args) {
-  const command = process.platform === "win32" ? "npx.cmd" : "npx";
-  const child = spawn(command, ["playwright", ...args], {
+  if (!existsSync(playwrightCli)) {
+    throw new Error("Playwright is not installed. Run npm install first.");
+  }
+  const child = spawn(process.execPath, [playwrightCli, ...args], {
     cwd: projectRoot,
     stdio: "inherit",
     shell: false,

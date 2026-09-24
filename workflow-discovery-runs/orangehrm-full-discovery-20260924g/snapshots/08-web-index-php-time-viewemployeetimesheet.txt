@@ -1,0 +1,50 @@
+Admin
+PIM
+Leave
+Time
+Recruitment
+My Info
+Performance
+Dashboard
+Directory
+Maintenance
+Claim
+Buzz
+Time
+Timesheets
+Upgrade
+
+Demo Source
+
+Timesheets 
+Attendance 
+Reports 
+Project Info 
+Select Employee
+Employee Name
+
+* Required
+
+View
+
+
+Timesheets Pending Action
+(3) Records Found
+Employee Name
+Timesheet Period
+Actions
+Demo Open Source
+2023-16-01 - 2023-22-01
+View
+Demo Open Source
+2022-15-08 - 2022-21-08
+View
+Demo Open Source
+2020-14-09 - 2020-20-09
+View
+
+OrangeHRM OS 5.9
+
+© 2005 - 2026 OrangeHRM, Inc. All rights reserved.
+
+

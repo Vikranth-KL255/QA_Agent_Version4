@@ -2,7 +2,16 @@
   "servers": {
     "playwright": {
       "command": "npx",
-      "args": ["--yes", "@playwright/mcp@latest"]
+      "args": ["--yes", "@playwright/mcp@0.0.82"]
+    },
+    "playwright-authenticated": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "@playwright/mcp@0.0.82",
+        "--storage-state",
+        "${workspaceFolder}/qa-runs/active-auth.json"
+      ]
     }
   }
 }

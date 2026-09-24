@@ -1,0 +1,85 @@
+Admin
+PIM
+Leave
+Time
+Recruitment
+My Info
+Performance
+Dashboard
+Directory
+Maintenance
+Claim
+Buzz
+Claim
+Upgrade
+
+Demo Source
+
+Configuration 
+Submit Claim
+My Claims
+Employee Claims
+Assign Claim
+Employee Claims
+Employee Name
+Reference Id
+Event Name
+-- Select --
+Status
+-- Select --
+From Date
+To Date
+Include
+Current Employees Only
+Reset
+Search
+
+
+ Assign Claim
+(4) Records Found
+Reference Id
+Employee Name
+Event Name
+Description
+Currency
+Submitted Date
+Status
+Amount
+Actions
+202609240000007
+Demo Source
+Accommodation
+Automated test claim 0b301c22
+Afghanistan Afghani
+Cancelled
+0.00
+View Details
+202307180000003
+Demo Source
+Travel Allowance
+Algerian Dinar
+2023-18-07
+Submitted
+7,300.32
+View Details
+202307180000002
+Demo Source
+Medical Reimbursement
+Canadian Dollar
+2023-18-07
+Submitted
+1,250.12
+View Details
+202307180000001
+Demo Source
+Accommodation
+Afghanistan Afghani
+Initiated
+0.00
+View Details
+
+OrangeHRM OS 5.9
+
+© 2005 - 2026 OrangeHRM, Inc. All rights reserved.
+
+

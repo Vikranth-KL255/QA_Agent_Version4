@@ -31,7 +31,17 @@ Playwright/Cucumber results and evidence
 The framework is browser-based and is intended for React, Angular, Vue, Appian,
 server-rendered, and other browser-accessible applications. It does not
 assume that all applications have the same pages, selectors, roles, or login
-flow.
+flow. No application URL, credentials, or selectors are built into the code.
+
+Two shared modules keep the stages consistent:
+
+- `qa-engine/login.mjs` finds and submits a native login form. Discovery,
+  `npm run auth`, and the `the user is authenticated` step all use it.
+- `qa-engine/locators.mjs` finds controls by business name. Discovery verifies
+  every element with the same strategies the Gherkin steps use at run time.
+
+For a worked example on the public OrangeHRM demo, see
+[OrangeHRM demo](#orangehrm-demo) below.
 
 ## One-time setup
 
@@ -48,14 +58,20 @@ select Agent mode and enable the browser tools. The available names may be
 `navigatePage`, `readPage`, `screenshotPage`, `clickElement`, `typeInPage`, and
 `runPlaywrightCode`.
 
-Check the local commands:
+Check the local commands and run the unit tests:
 
 ```powershell
 npm run qa -- help
 npm run auth -- --help
+npm run discover -- --help
 npm run gherkin -- --help
 npm run pipeline -- --help
+npm test
 ```
+
+`npm test` runs the schema, validator, report, generator, and verifier tests.
+It also checks that every step phrase the generator can write has a matching
+step definition in `qa-engine/gherkin-steps.mjs`.
 
 ## Configure an application
 
@@ -93,6 +109,17 @@ Set-Content .env.local 'QA_PASSWORD=approved-password'
 For company environments, replace `.env.local` with a secret manager or CI/CD
 secret. Do not send credentials in Chat.
 
+Discovery, `npm run auth`, and the Gherkin runner resolve credentials the same
+way:
+
+- **Username:** `QA_USERNAME`, or the variable named by
+  `authentication.usernameEnv`, otherwise `authentication.username`.
+- **Password:** `QA_PASSWORD`, or the variable named by
+  `authentication.passwordEnv`. It is only read from the environment.
+
+`application.url` is the default `--url` for `npm run discover`. Set
+`QA_ROLE` to label the role recorded in discovery output.
+
 ## Authenticate
 
 For a native username/password form:
@@ -100,7 +127,7 @@ For a native username/password form:
 ```powershell
 npm run auth -- `
   --config qa.config.local.json `
-  --storage-state qa-runs/authenticated.json
+  --storage-state qa-runs/active-auth.json
 ```
 
 The generic adapter detects common username, email, password, and sign-in
@@ -111,7 +138,13 @@ require a manual or organization-approved authentication flow.
 The saved storage state may contain cookies and tokens. Use it only for the
 approved application and never commit it.
 
-## Discover workflows with AI
+After authentication, reload VS Code and select the
+`playwright-authenticated` MCP server. It loads `qa-runs/active-auth.json`
+into the MCP browser context. Use the plain `playwright` server for public or
+unauthenticated discovery. Replace the active session when switching
+applications and delete it after the run.
+
+## Discover workflows
 
 Use Copilot Chat in Agent mode with the `ui-workflow-discovery` skill. Provide:
 
@@ -142,6 +175,47 @@ workflow-discovery-runs/<run-id>/
 └── snapshots/
 ```
 
+The implemented bounded discovery crawler can also run directly from the
+project root:
+
+```powershell
+npm run discover -- `
+  --url https://opensource-demo.orangehrmlive.com/web/index.php/auth/login `
+  --run-id orangehrm-discovery-<date> `
+  --max-pages 25
+```
+
+| Option | Meaning |
+|--------|---------|
+| `--url <url>` | Entry or login URL (default: `application.url` in `qa.config.local.json`) |
+| `--run-id <id>` | Output folder name; an existing folder is never overwritten |
+| `--max-pages <n>` | Maximum pages to inspect, 1-100 (default 20) |
+| `--headed` | Show the browser |
+| `--no-login` | Do not submit a detected login form |
+| `--probe-invalid-login` | Also submit one invalid password to record the rejection message |
+
+When the entry
+page exposes a native login form, the crawler:
+
+1. Records the username, password, and submit controls by their visible names.
+2. Submits the empty form once and records any required-field message
+   (a `@validation` scenario).
+3. With `--probe-invalid-login` only, submits one invalid password and records
+   the rejection message (a `@negative` scenario). This is off by default
+   because repeated failures can lock accounts.
+4. Logs in with `QA_USERNAME` (or `authentication.username`) and `QA_PASSWORD`
+   (or the variable named by `passwordEnv`). No credentials are built in.
+
+It then traverses reachable same-origin links breadth-first without mutating
+data. For each page it records the click path from the landing page and the
+page-specific headings, labelled fields, and buttons. Anything repeated on most
+pages, such as navigation or the signed-in user's name, is treated as layout
+and not asserted. Each element is verified with the same locator strategies
+the Gherkin runner uses. Credential-looking text is redacted from snapshots.
+Pages behind a re-authentication form are recorded as blockers. Unvisited links
+remain in `frontier.unvisitedBranchIds`; they are not reported as completed
+workflows.
+
 Validate and render the handoff:
 
 ```powershell
@@ -152,12 +226,44 @@ node ui-workflow-discovery/scripts/render-report.mjs `
   workflow-discovery-runs/<run-id>/discovery.json
 ```
 
-A successful validation prints `OK`.
+A successful validation prints `OK`. The crawler runs both steps
+automatically at the end of a run.
 
 ## Generate Gherkin
 
-After discovery validation, use the `gherkin-feature-authoring` skill with the
-selected `discovery.json`. It creates:
+Generate features deterministically from a validated discovery file:
+
+```powershell
+npm run gherkin:generate -- `
+  workflow-discovery-runs/<run-id>/discovery.json `
+  --output feature_specs/<run-id>
+```
+
+It refuses to overwrite an existing output directory and records source
+integrity and step traceability in `handoff.json`. Each scenario gets one
+`Given` from its preconditions (`the user is authenticated` or `the user is on
+the application entry page`), then the recorded actions and assertions. It is
+tagged `@positive`, `@negative`, or `@validation` from the discovery scenario
+type, and `@smoke` for executable positive paths. A scenario is tagged
+`@manual` when a step has no runner equivalent or when it has no `Then`
+assertion. It is tagged `@wip` when a locator was not verified. Workflow goals
+without scenarios are listed as open questions instead of producing
+placeholder features.
+
+Example output for one page:
+
+```gherkin
+@positive @smoke
+Scenario: User opens PIM and sees 'Employee Information'
+  Given the user is authenticated
+  When the user selects "PIM"
+  Then the application displays "Employee Information"
+  And the user sees the "Employee Name" field
+  And the user sees the "Reset" button
+```
+
+Alternatively, use the `gherkin-feature-authoring` skill in Copilot Chat with
+the selected `discovery.json`. Both paths create:
 
 ```text
 feature_specs/<run-id>/
@@ -167,30 +273,51 @@ feature_specs/<run-id>/
 ```
 
 The feature files are specifications, not proof that the application passed.
-Verify them before execution:
+Verify them before execution. `--discovery` also confirms that
+`discovery.json` has not changed since generation:
 
 ```powershell
 node gherkin-feature-authoring/scripts/verify-features.mjs `
   feature_specs/<run-id> `
-  --manifest handoff.json
+  --manifest handoff.json `
+  --discovery workflow-discovery-runs/<run-id>/discovery.json
 ```
+
+The Python Behave parse check is skipped when Behave is not installed. The
+structure, tag, secret, hygiene, count, and integrity checks always run.
 
 ## Execute Gherkin
 
-Run one feature directory with Playwright:
+Run one feature directory or file with Playwright:
 
 ```powershell
 npm run gherkin -- `
   --url https://your-application.example `
   feature_specs/<run-id> `
-  --storage-state qa-runs/authenticated.json `
-  --headed
+  --parallel 4
 ```
 
-The current generic steps support navigation, selecting controls, filling
-labeled fields, authentication preconditions, and visible-text assertions.
-Unsupported or approval-required steps must be implemented and reviewed; they
-must not be silently treated as passed.
+| Option | Meaning |
+|--------|---------|
+| `--url <url>` | Entry or login URL (required) |
+| `--storage-state <file>` | Start from an approved saved session (optional) |
+| `--headed` | Show the browser |
+| `--parallel <n>` | Run scenarios in n workers, 1-16 |
+| `--tags <expression>` | Cucumber tag filter (default `not @manual and not @wip`) |
+| `--include-manual` | Also run `@manual` and `@wip` scenarios |
+
+A saved session is optional. Without one, `Given the user is authenticated`
+logs in through the native form with the configured credentials. It succeeds
+when no password field remains visible. Failure screenshots are saved as
+`qa-runs/gherkin-failure-<timestamp>.png`.
+
+The generic steps cover authentication, navigation, selecting controls and
+dropdown options, filling labelled fields (including approved and invalid
+credential values), submitting, visible text, fields and buttons, absence of
+text, and the page address. The full list is in
+[qa-engine/README.md](qa-engine/README.md). `@manual` and `@wip` scenarios are
+skipped unless `--include-manual` is passed. Use `--parallel <n>` for faster
+runs. Undefined steps fail the run; they are never silently treated as passed.
 
 ## Run the handoff pipeline
 
@@ -213,6 +340,60 @@ npm run pipeline -- `
   --storage-state qa-runs/authenticated.json `
   --run
 ```
+
+Add `--generate` when the feature directory should be created from the
+discovery handoff during the same pipeline run:
+
+```powershell
+npm run pipeline -- `
+  --url https://your-application.example `
+  --discovery workflow-discovery-runs/<run-id>/discovery.json `
+  --features feature_specs/<run-id> `
+  --generate `
+  --run `
+  --parallel 4
+```
+
+The pipeline also accepts `--headed`, `--storage-state`, `--parallel`,
+`--tags`, and `--include-manual`, and passes them to the Gherkin runner.
+
+## OrangeHRM demo
+
+The public OrangeHRM demo shows the full flow. Set `QA_PASSWORD` in
+`.env.local` and `authentication.username` in `qa.config.local.json` to the
+demo credentials shown on its login page, then run:
+
+```powershell
+npm run discover -- `
+  --url https://opensource-demo.orangehrmlive.com/web/index.php/auth/login `
+  --run-id orangehrm-full-discovery-<date> `
+  --max-pages 25 `
+  --probe-invalid-login
+
+npm run pipeline -- `
+  --url https://opensource-demo.orangehrmlive.com/web/index.php/auth/login `
+  --discovery workflow-discovery-runs/orangehrm-full-discovery-<date>/discovery.json `
+  --features feature_specs/orangehrm-full-<date> `
+  --generate --run --parallel 4
+```
+
+To replay the saved reference run without discovering again, use
+`npm run demo:orangehrm:full`. It uses
+`workflow-discovery-runs/orangehrm-full-discovery-20260924g` and
+`feature_specs/orangehrm-full-20260924g`.
+
+Reference results (2026-09-24):
+
+- Discovery: 21 pages, 21 workflow goals, 23 scenarios, and 1 blocker
+  (Maintenance asks for the password again).
+- Generated features: login with valid credentials (`@positive`), empty-form
+  validation (`@validation`), invalid password (`@negative`), and one
+  navigation scenario per page.
+- Execution: 23 scenarios and 157 steps passed.
+
+The demo server's response time varies a lot. Parallel runs have taken
+between about 2 and 8 minutes, and loading only the login page has taken up
+to 15 seconds.
 
 ## Record and replay an alternative flow
 
@@ -247,7 +428,8 @@ secrets in feature files, screenshots, reports, or console output.
 **Threat:** `qa-runs/*.json` can contain reusable cookies or authentication
 state. Anyone with the file may access the test account.
 
-**Controls:** The files are Git-ignored. Restrict filesystem access, delete
+**Controls:** `qa-runs/*.json`, `qa-runs/*.log`, `qa-runs/*.png`, and
+`artifacts/runs/` are Git-ignored. Restrict filesystem access, delete
 expired state files, use least-privilege test accounts, and rotate sessions.
 Never upload storage state to tickets or source control.
 
@@ -274,16 +456,19 @@ without written authorization. Review generated tests before replay.
 **Threat:** Screenshots, snapshots, traces, and reports may expose personal,
 financial, or business data.
 
-**Controls:** Use synthetic or sanitized data. Mask sensitive fields. Review
+**Controls:** The crawler redacts credential-looking text (for example
+`Password : ...`) from snapshots and never records credential values in
+`discovery.json`. Use synthetic or sanitized data. Mask sensitive fields. Review
 artifacts before sharing. Restrict access to `workflow-discovery-runs/` and
 `qa-runs/`.
 
 ### MCP and package supply chain
 
-**Threat:** `npx @playwright/mcp@latest` can download a changed package from the
-network, and MCP browser tools may access target sites.
+**Threat:** An unpinned `npx @playwright/mcp` can download a changed package
+from the network, and MCP browser tools may access target sites.
 
-**Controls:** Pin and review the MCP version for controlled environments. Use
+**Controls:** `.vscode/mcp.json` pins `@playwright/mcp@0.0.82`; review the
+release notes before raising it. Use
 an allowlist of target hosts where possible. Review dependency lockfile changes.
 Keep Node, Playwright, and VS Code extensions updated through approved change
 control.
@@ -300,14 +485,18 @@ application data isolated.
 
 - Native login automation is generic but SSO, MFA, CAPTCHA, and ambiguous forms
   require manual or organization-specific adapters.
-- Gherkin generation is performed by the authoring skill after discovery; it is
-  not silently inferred from a raw URL.
+- Gherkin is generated from a validated `discovery.json`; it is not inferred
+  from a raw URL.
+- Assertions come from what the crawler saw, such as headings, field labels,
+  and button names. If an application's data or labels change, rerun discovery
+  and regenerate.
 - Generic Gherkin steps cover common UI behavior. Complex widgets require
   reviewed application-specific steps.
+- The crawler covers navigation, page content, and login validation. Search,
+  create, edit, and delete journeys are not exercised and need approved test
+  data; they are listed as validation gaps.
 - Full application coverage means the discovered and verified scope; it does
   not guarantee every hidden, permission-restricted, or unvisited screen.
-- The current MCP configuration uses `@latest`; pin the version before using
-  this framework in CI or production.
 
 ## Safe operating checklist
 

@@ -1,0 +1,81 @@
+Admin
+PIM
+Leave
+Time
+Recruitment
+My Info
+Performance
+Dashboard
+Directory
+Maintenance
+Claim
+Buzz
+PIM
+Upgrade
+
+Demo Source
+
+Demo Source
+Personal Details
+Contact Details
+Emergency Contacts
+Dependents
+Immigration
+Job
+Salary
+Report-to
+Qualifications
+Memberships
+Personal Details
+Employee Full Name
+Employee Id
+Other Id
+Driver's License Number
+License Expiry Date
+SSN Number
+Nationality
+Filipino
+Marital Status
+Married
+Date of Birth
+Gender
+Male
+Female
+
+* Required
+
+Save
+Custom Fields
+Blood group
+Blood Type
+B+
+Test_Field
+Save
+Attachments
+ Add
+(2) Records Found
+File Name
+Description
+Size
+Type
+Date Added
+Added By
+Actions
+test.png
+test
+53.16 kB
+image/png
+2024-06-02
+Admin
+demo.jpg
+Demo Testing only-Personal Details
+132.03 kB
+image/jpeg
+2026-24-09
+Admin
+
+OrangeHRM OS 5.9
+
+© 2005 - 2026 OrangeHRM, Inc. All rights reserved.
+
+

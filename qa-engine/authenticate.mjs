@@ -4,10 +4,9 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
-import dotenv from "dotenv";
+import { readLocalConfig, resolveCredentials, submitNativeLogin } from "./login.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-dotenv.config({ path: resolve(projectRoot, ".env.local") });
 
 function usage() {
   console.log(`Authenticate a browser session for later discovery or test execution
@@ -33,7 +32,7 @@ function valueAfter(args, option) {
 }
 
 function readConfig(configPath) {
-  if (!configPath) return {};
+  if (!configPath) return readLocalConfig();
   const absolutePath = resolve(projectRoot, configPath);
   if (!existsSync(absolutePath)) throw new Error(`Configuration file was not found: ${absolutePath}`);
   try {
@@ -54,25 +53,14 @@ function parseArgs(args) {
   }
 
   const storageState = valueAfter(args, "--storage-state");
-  const authentication = fileConfig.authentication || {};
-  const usernameEnv = authentication.usernameEnv || "QA_USERNAME";
-  const passwordEnv = authentication.passwordEnv || "QA_PASSWORD";
+  const { username, password } = resolveCredentials(fileConfig);
   return {
     url: parsedUrl.toString(),
-    username: authentication.username || process.env[usernameEnv] || "",
-    password: process.env[passwordEnv] || "",
+    username,
+    password,
     storageState: storageState ? resolve(projectRoot, storageState) : "",
     headless: args.includes("--headless") && !args.includes("--headed"),
   };
-}
-
-async function firstVisible(candidates, description) {
-  for (const candidate of candidates) {
-    if ((await candidate.count()) > 0 && await candidate.first().isVisible()) {
-      return candidate.first();
-    }
-  }
-  throw new Error(`Could not find a visible ${description}.`);
 }
 
 async function authenticate(config) {
@@ -84,43 +72,7 @@ async function authenticate(config) {
   const page = await browser.newPage();
   try {
     await page.goto(config.url, { waitUntil: "domcontentloaded" });
-    await page
-      .getByRole("textbox", { name: /username|user name|email/i })
-      .first()
-      .waitFor({ state: "visible", timeout: 15000 });
-
-    const username = await firstVisible(
-      [
-        page.getByLabel(/username|user name|email/i),
-        page.getByRole("textbox", { name: /username|user name|email/i }),
-        page.locator('input[autocomplete="username"]'),
-        page.locator('input[type="email"]'),
-      ],
-      "username or email field"
-    );
-    const password = await firstVisible(
-      [page.getByLabel(/password/i), page.locator('input[type="password"]')],
-      "password field"
-    );
-    const submit = await firstVisible(
-      [
-        page.getByRole("button", { name: /log ?in|sign ?in|submit/i }),
-        page.getByRole("link", { name: /log ?in|sign ?in/i }),
-        page.locator('button[type="submit"], input[type="submit"]'),
-      ],
-      "login submit control"
-    );
-
-    await username.fill(config.username);
-    await password.fill(config.password);
-    await submit.click();
-
-    await page.waitForLoadState("domcontentloaded").catch(() => {});
-    await page.waitForTimeout(500);
-    const passwordStillVisible = await page.locator('input[type="password"]').isVisible().catch(() => false);
-    if (passwordStillVisible) {
-      throw new Error("The login form is still visible. Credentials may be rejected or MFA may be required.");
-    }
+    await submitNativeLogin(page, config);
 
     if (config.storageState) {
       mkdirSync(dirname(config.storageState), { recursive: true });

@@ -10,8 +10,12 @@
     "replay": "node qa-engine/cli.mjs replay",
     "auth": "node qa-engine/authenticate.mjs",
     "gherkin": "node qa-engine/gherkin-runner.mjs",
+    "gherkin:generate": "node gherkin-feature-authoring/scripts/generate-features.mjs",
+    "discover": "node ui-workflow-discovery/scripts/discover-workflows.mjs",
     "pipeline": "node qa-engine/pipeline.mjs",
-    "playwright:mcp": "npx @playwright/mcp@latest"
+    "demo:orangehrm": "node qa-engine/gherkin-runner.mjs --url https://opensource-demo.orangehrmlive.com/web/index.php/auth/login feature_specs/opensource-demo-orangehrm-login-20260924c --headed",
+    "demo:orangehrm:full": "node qa-engine/pipeline.mjs --url https://opensource-demo.orangehrmlive.com/web/index.php/auth/login --discovery workflow-discovery-runs/orangehrm-full-discovery-20260924g/discovery.json --features feature_specs/orangehrm-full-20260924g --run --parallel 4",
+    "playwright:mcp": "npx @playwright/mcp@0.0.82"
   },
   "repository": {
     "type": "git",

@@ -1,0 +1,131 @@
+Admin
+PIM
+Leave
+Time
+Recruitment
+My Info
+Performance
+Dashboard
+Directory
+Maintenance
+Claim
+Buzz
+Dashboard
+Upgrade
+
+Demo Source
+
+Time at Work
+
+Punched Out
+
+Punched Out: Mar 29th at 01:19 PM (GMT 7)
+
+0h 0m Today
+
+This Week
+
+Sep 21 - Sep 27
+
+0h 0m
+
+My Actions
+
+(1) Pending Self Review
+
+(1) Candidate to Interview
+
+Quick Launch
+
+Assign Leave
+
+Leave List
+
+Timesheets
+
+Apply Leave
+
+My Leave
+
+My Timesheet
+
+Buzz Latest Posts
+
+Demo Open Source
+
+2026-24-09 01:53 PM
+
+Automation test post - muf9m1xdaqqf
+
+Demo Open Source
+
+2026-24-09 01:39 PM
+
+Expected Result:
+
+Vertical images should scale proportionally and fit within the post container without overflowing or misalignment.
+
+Actual Result:
+
+Vertical images extend downward and do not fit the container properly, breaking the layout.
+
+Impact:
+
+Posts with vertical images look distorted and reduce usability/visual appeal.
+
+Demo Open Source
+
+2020-08-10 09:08 AM
+
+Hi All;
+
+Linda has been blessed with a baby boy!
+
+
+
+Linda: With love, we welcome your dear new baby to this world. Congratulations!
+
+Sania Shaheen
+
+2020-08-10 09:08 AM
+
+World Championship: What makes the perfect snooker player?
+
+Mark Selby: Robertson has one of the best techniques in the game. It is very, very straight and he fully commits to every single shot he plays.
+
+John Higgins: Every shot is repetitive. He always keeps the same technique and cues through the ball bang straight.
+
+Barry Hawkins: Robertson is textbook with his grip and has a ramrod solid cue action, delivering it in a straight line.
+
+Honourable mentions: Shaun Murphy, Ding Junhui, Jack Lisowski.
+
+Rebecca Harmony
+
+2020-08-10 09:04 AM
+
+ Throwback Thursdays!! 
+
+Employees on Leave Today
+
+No Employees are on Leave Today
+
+Employee Distribution by Sub Unit
+
+Engineering
+Human Resources
+Administration
+Client Services
+Unassigned
+
+Employee Distribution by Location
+
+Texas R&D
+New York Sales Office
+HQ - CA, USA
+Unassigned
+
+OrangeHRM OS 5.9
+
+© 2005 - 2026 OrangeHRM, Inc. All rights reserved.
+
+

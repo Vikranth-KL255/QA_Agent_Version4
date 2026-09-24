@@ -1,0 +1,64 @@
+Admin
+PIM
+Leave
+Time
+Recruitment
+My Info
+Performance
+Dashboard
+Directory
+Maintenance
+Claim
+Buzz
+PIM
+Upgrade
+
+Demo Source
+
+Demo Source
+Personal Details
+Contact Details
+Emergency Contacts
+Dependents
+Immigration
+Job
+Salary
+Report-to
+Qualifications
+Memberships
+Assigned Immigration Records
+ Add
+(1) Record Found
+Document
+Number
+Issued By
+Issued Date
+Expiry Date
+Actions
+Passport
+34
+Romania
+2019-10-10
+2029-09-10
+Attachments
+ Add
+(1) Record Found
+File Name
+Description
+Size
+Type
+Date Added
+Added By
+Actions
+Immigration.txt
+sum is simply dummy text of the printing
+24.00 B
+text/plain
+2023-17-07
+Admin
+
+OrangeHRM OS 5.9
+
+© 2005 - 2026 OrangeHRM, Inc. All rights reserved.
+
+

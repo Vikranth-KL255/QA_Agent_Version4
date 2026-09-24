@@ -1,0 +1,93 @@
+Admin
+PIM
+Leave
+Time
+Recruitment
+My Info
+Performance
+Dashboard
+Directory
+Maintenance
+Claim
+Buzz
+Admin
+User Management
+Upgrade
+
+Demo Source
+
+User Management 
+Job 
+Organization 
+Qualifications 
+Nationalities
+Corporate Branding
+Configuration 
+System Users
+Username
+User Role
+-- Select --
+Employee Name
+Status
+-- Select --
+Reset
+Search
+
+
+ Add
+(11) Records Found
+Username
+User Role
+Employee Name
+Status
+Actions
+Admin
+Admin
+Demo Source
+Enabled
+FMLName
+ESS
+Qwerty LName
+Enabled
+FMLName1
+ESS
+FName LName
+Disabled
+Jobinsam@6742
+ESS
+Jobin Sam
+Enabled
+Paramesh123
+Admin
+A8DCo 010Z
+Enabled
+qaauto_bdd_user_1790238628
+ESS
+QaAuto AdminLink
+Enabled
+qaauto_bdd_user_1790238743
+ESS
+QaAuto AdminLink
+Enabled
+qaauto_diag_1790238472
+ESS
+QaAuto Diag2
+Enabled
+RDMAX
+ESS
+RD MAX
+Enabled
+riteshshembare
+ESS
+Ritesh Shembare
+Enabled
+Thomasadmin
+Admin
+Thomas Benny
+Enabled
+
+OrangeHRM OS 5.9
+
+© 2005 - 2026 OrangeHRM, Inc. All rights reserved.
+
+

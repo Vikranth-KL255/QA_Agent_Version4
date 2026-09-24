@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0.0",
+  "discoveryRunId": "orangehrm-login-20260923",
+  "discoveryPath": "E:\\Kovan\\QA_Agent_Version_PLMCP_R_P\\QA_Agent_Version4\\workflow-discovery-runs\\orangehrm-login-20260923\\discovery.json",
+  "generatedAt": "2026-09-24T04:35:17.981Z",
+  "sourceIntegrity": {
+    "discoveryJsonSha256": "4090ec18539754b3e737ccbad7e1b1803e6bc58ee90afc83ff60d9e5c63d2af5",
+    "verifiedAt": "2026-09-24T04:35:17.986Z"
+  },
+  "features": [
+    {
+      "featureSlug": "unauthenticated-user-reaches-the-orangehrm-login",
+      "workflowGoalId": "wg-orangehrm-login-screen",
+      "file": "unauthenticated-user-reaches-the-orangehrm-login.feature"
+    }
+  ],
+  "traceability": {
+    "unauthenticated-user-reaches-the-orangehrm-login|scn-login-screen-001|1": {
+      "gherkinStep": "Then the user sees \"Login\"",
+      "stepType": "Then",
+      "actionId": "act-observe-login-controls",
+      "fromStateId": "state-orangehrm-login",
+      "toStateId": "state-orangehrm-login",
+      "locatorId": "loc-login-button",
+      "locatorExpression": "page.get_by_role(\"button\", name=\"Login\")",
+      "requirementIds": [],
+      "evidenceIds": [
+        "ev-login-observation"
+      ],
+      "waitCondition": "login control visible",
+      "status": "verified"
+    }
+  },
+  "counts": {
+    "workflowsIncluded": 1,
+    "featureFiles": 1,
+    "scenarios": 1,
+    "gherkinSteps": 1,
+    "manualScenarios": 0,
+    "wipScenarios": 0,
+    "openQuestions": 2
+  },
+  "readiness": "review_required",
+  "openQuestions": [
+    "Post-login workflow coverage",
+    "Authentication failure validation"
+  ],
+  "verification": {}
+}

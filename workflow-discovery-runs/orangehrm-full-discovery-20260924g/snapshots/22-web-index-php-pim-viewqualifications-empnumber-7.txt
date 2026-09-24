@@ -1,0 +1,91 @@
+Admin
+PIM
+Leave
+Time
+Recruitment
+My Info
+Performance
+Dashboard
+Directory
+Maintenance
+Claim
+Buzz
+PIM
+Upgrade
+
+Demo Source
+
+Demo Source
+Personal Details
+Contact Details
+Emergency Contacts
+Dependents
+Immigration
+Job
+Salary
+Report-to
+Qualifications
+Memberships
+Qualifications
+Work Experience
+ Add
+(1) Record Found
+Company
+Job Title
+From
+To
+Comment
+Actions
+TCS
+TESTER
+2020-02-09
+2023-16-07
+HII HELLO
+Education
+ Add
+(1) Record Found
+Level
+Year
+GPA/Score
+Actions
+Bachelor's Degree
+Skills
+ Add
+No Records Found
+Skill
+Years of Experience
+Actions
+Languages
+ Add
+(1) Record Found
+Language
+Fluency
+Competency
+Comments
+Actions
+English
+Speaking
+Mother Tongue
+License
+ Add
+No Records Found
+License Type
+Issued Date
+Expiry Date
+Actions
+Attachments
+ Add
+No Records Found
+File Name
+Description
+Size
+Type
+Date Added
+Added By
+Actions
+
+OrangeHRM OS 5.9
+
+© 2005 - 2026 OrangeHRM, Inc. All rights reserved.
+
+

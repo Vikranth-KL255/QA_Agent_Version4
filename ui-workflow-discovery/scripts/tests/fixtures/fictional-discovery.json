@@ -132,6 +132,7 @@
     {
       "id": "scn-dashboard-001",
       "title": "View dashboard after login",
+      "type": "positive",
       "description": "Fictional positive path",
       "preconditions": ["User logged in"],
       "steps": [

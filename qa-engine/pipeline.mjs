@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const discoveryValidator = join(projectRoot, "ui-workflow-discovery", "scripts", "validate-discovery.mjs");
 const reportRenderer = join(projectRoot, "ui-workflow-discovery", "scripts", "render-report.mjs");
+const featureGenerator = join(projectRoot, "gherkin-feature-authoring", "scripts", "generate-features.mjs");
 const featureVerifier = join(projectRoot, "gherkin-feature-authoring", "scripts", "verify-features.mjs");
 const gherkinRunner = join(projectRoot, "qa-engine", "gherkin-runner.mjs");
 
@@ -19,8 +20,12 @@ Usage:
 
 Options:
   --run                    Execute verified Gherkin features after validation
+  --generate               Generate features from discovery.json before verification
   --storage-state <file>   Approved Playwright session for authenticated tests
   --headed                 Show the browser during Gherkin execution
+  --parallel <n>           Run scenarios in n parallel workers
+  --tags <expression>      Cucumber tag expression (default: "not @manual and not @wip")
+  --include-manual         Also run @manual and @wip scenarios
 `);
 }
 
@@ -47,11 +52,16 @@ function parseArgs(args) {
     discovery: resolve(projectRoot, discovery),
     features: resolve(projectRoot, features),
     run: args.includes("--run"),
+    generate: args.includes("--generate"),
     headed: args.includes("--headed"),
     storageState: valueAfter(args, "--storage-state"),
+    parallel: valueAfter(args, "--parallel"),
+    tags: valueAfter(args, "--tags"),
+    includeManual: args.includes("--include-manual"),
   };
-  for (const path of [config.discovery, config.features]) {
-    if (!existsSync(path)) throw new Error(`Path was not found: ${path}`);
+  if (!existsSync(config.discovery)) throw new Error(`Path was not found: ${config.discovery}`);
+  if (!existsSync(config.features) && !config.generate) {
+    throw new Error(`Path was not found: ${config.features}`);
   }
   if (config.storageState) {
     config.storageState = resolve(projectRoot, config.storageState);
@@ -79,7 +89,10 @@ function main(args) {
   console.log("[1/3] Validating discovery bundle");
   runNode(discoveryValidator, [config.discovery]);
   console.log("[2/3] Rendering and verifying feature specifications");
-  runNode(reportRenderer, [config.discovery]);
+  runNode(reportRenderer, [config.discovery, "--overwrite"]);
+  if (config.generate) {
+    runNode(featureGenerator, [config.discovery, "--output", config.features]);
+  }
   runNode(featureVerifier, [config.features, "--manifest", "handoff.json", "--discovery", config.discovery]);
 
   if (!config.run) {
@@ -91,6 +104,9 @@ function main(args) {
   const runnerArgs = ["--url", config.url, config.features];
   if (config.storageState) runnerArgs.push("--storage-state", config.storageState);
   if (config.headed) runnerArgs.push("--headed");
+  if (config.parallel) runnerArgs.push("--parallel", config.parallel);
+  if (config.tags) runnerArgs.push("--tags", config.tags);
+  if (config.includeManual) runnerArgs.push("--include-manual");
   runNode(gherkinRunner, runnerArgs);
 }
 

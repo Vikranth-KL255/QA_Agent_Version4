@@ -1,0 +1,66 @@
+Admin
+PIM
+Leave
+Time
+Recruitment
+My Info
+Performance
+Dashboard
+Directory
+Maintenance
+Claim
+Buzz
+Leave
+Upgrade
+
+Demo Source
+
+Apply
+My Leave
+Entitlements 
+Reports 
+Configure 
+Leave List
+Assign Leave
+Leave List
+From Date
+To Date
+Show Leave with Status
+-- Select --
+Pending Approval
+Leave Type
+-- Select --
+Employee Name
+Sub Unit
+-- Select --
+
+Include Past Employees
+
+* Required
+
+Reset
+Search
+
+
+No Records Found
+Date
+Employee Name
+Leave Type
+Leave Balance (Days)
+Number of Days
+Status
+Comments
+Actions
+
+OrangeHRM OS 5.9
+
+© 2005 - 2026 OrangeHRM, Inc. All rights reserved.
+
+
+
+
+Info
+
+No Records Found
+
+×

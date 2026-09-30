@@ -1,0 +1,31 @@
+{
+  "application": {
+    "name": "My Application",
+    "url": "https://example.com/login",
+    "locale": "en-US"
+  },
+  "authentication": {
+    "usernameEnv": "QA_USERNAME",
+    "passwordEnv": "QA_PASSWORD",
+    "strategy": "native"
+  },
+  "discovery": {
+    "maxPages": 25,
+    "probeInvalidLogin": false,
+    "headed": false
+  },
+  "execution": {
+    "parallel": 4,
+    "timeout": 120000,
+    "tags": "not @manual and not @wip"
+  },
+  "testData": {
+    "searchKeywords": [],
+    "recordIds": []
+  },
+  "reporting": {
+    "saveLocally": true,
+    "slackWebhook": null,
+    "emailRecipients": []
+  }
+}

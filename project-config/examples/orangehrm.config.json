@@ -1,0 +1,31 @@
+{
+  "application": {
+    "name": "OrangeHRM",
+    "url": "https://opensource-demo.orangehrmlive.com/web/index.php/auth/login",
+    "locale": "en-US"
+  },
+  "authentication": {
+    "usernameEnv": "QA_USERNAME",
+    "passwordEnv": "QA_PASSWORD",
+    "strategy": "native"
+  },
+  "discovery": {
+    "maxPages": 25,
+    "probeInvalidLogin": true,
+    "headed": false
+  },
+  "execution": {
+    "parallel": 4,
+    "timeout": 120000,
+    "tags": "not @manual and not @wip"
+  },
+  "testData": {
+    "searchKeywords": ["employee", "leave", "admin"],
+    "recordIds": ["EMP001"]
+  },
+  "reporting": {
+    "saveLocally": true,
+    "slackWebhook": null,
+    "emailRecipients": []
+  }
+}

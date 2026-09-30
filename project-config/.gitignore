@@ -1,0 +1,5 @@
+# Protect credentials and local overrides
+qa.config.local.json
+*.local.json
+data/test-credentials.json
+.env.local

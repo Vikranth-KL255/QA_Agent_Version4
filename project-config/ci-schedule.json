@@ -1,0 +1,23 @@
+{
+  "triggers": [
+    "on_pr",
+    "on_schedule_daily",
+    "manual"
+  ],
+  "schedule": {
+    "daily": "0 2 * * *",
+    "weekly": "0 2 * * 1",
+    "custom": null
+  },
+  "filters": {
+    "onlyOnChanges": false,
+    "branches": ["main", "develop"],
+    "prLabels": [],
+    "skipPaths": ["*.md", ".gitignore"]
+  },
+  "notifications": {
+    "postToPR": true,
+    "slack": false,
+    "email": false
+  }
+}

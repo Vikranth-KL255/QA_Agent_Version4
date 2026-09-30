@@ -1,0 +1,97 @@
+name: QA Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: '0 2 * * *'  # Daily at 2am UTC
+  workflow_dispatch:    # Manual trigger
+
+jobs:
+  qa-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install && npx playwright install
+
+      - name: Load config
+        run: |
+          if [ ! -f project-config/qa.config.json ]; then
+            echo "ERROR: project-config/qa.config.json not found"
+            exit 1
+          fi
+          echo "Config loaded: $(cat project-config/qa.config.json | jq .application.name)"
+
+      - name: Discover workflows
+        env:
+          QA_USERNAME: ${{ secrets.QA_USERNAME }}
+          QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
+        run: |
+          CONFIG=$(cat project-config/qa.config.json)
+          URL=$(echo $CONFIG | jq -r .application.url)
+          MAX_PAGES=$(echo $CONFIG | jq -r '.discovery.maxPages // 25')
+          RUN_ID="ci-$(date +%Y%m%d-%H%M%S)"
+          node ui-workflow-discovery/scripts/discover-workflows.mjs \
+            --url "$URL" \
+            --run-id "$RUN_ID" \
+            --max-pages $MAX_PAGES
+          echo "RUN_ID=$RUN_ID" >> $GITHUB_ENV
+
+      - name: Generate features
+        run: |
+          node gherkin-feature-authoring/scripts/generate-features.mjs \
+            workflow-discovery-runs/${{ env.RUN_ID }}/discovery.json \
+            --output feature_specs/${{ env.RUN_ID }}
+
+      - name: Run tests
+        env:
+          QA_USERNAME: ${{ secrets.QA_USERNAME }}
+          QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
+        run: |
+          CONFIG=$(cat project-config/qa.config.json)
+          URL=$(echo $CONFIG | jq -r .application.url)
+          PARALLEL=$(echo $CONFIG | jq -r '.execution.parallel // 4')
+          node qa-engine/pipeline.mjs \
+            --url "$URL" \
+            --discovery workflow-discovery-runs/${{ env.RUN_ID }}/discovery.json \
+            --features feature_specs/${{ env.RUN_ID }} \
+            --run \
+            --parallel $PARALLEL
+
+      - name: Archive reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-reports-${{ env.RUN_ID }}
+          path: |
+            workflow-discovery-runs/${{ env.RUN_ID }}/
+            feature_specs/${{ env.RUN_ID }}/
+            qa-runs/*/EXECUTION_REPORT.md
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const reports = fs.readdirSync('qa-runs').filter(d => d.match(/^\d{8}-\d{6}/)).sort().reverse();
+            if (reports.length === 0) return;
+            const report = fs.readFileSync(`qa-runs/${reports[0]}/EXECUTION_REPORT.md`, 'utf8');
+            const summary = report.split('\n').slice(0, 10).join('\n');
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## QA Pipeline Results\n\n${summary}\n\n[Full Report](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})`
+            });

@@ -6,15 +6,20 @@ import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { findLoginForm, readLocalConfig, resolveCredentials, submitNativeLogin } from "../../qa-engine/login.mjs";
-import { buttonCandidates, controlCandidates, fieldCandidates, normalizeName, textCandidates, visibleCount } from "../../qa-engine/locators.mjs";
+import { buttonCandidates, controlCandidates, fieldCandidates, firstVisible, normalizeName, textCandidates, visibleCount } from "../../qa-engine/locators.mjs";
 import { buildLocator } from "./locator-utils.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
-const UNSAFE_LINK_TEXT = /log ?out|sign ?out|delete|remove|save|submit|cancel|purge|destroy/i;
+const UNSAFE_LINK_TEXT = /log ?out|sign ?out|delete|remove|save|submit|cancel|purge|destroy|reset/i;
 const UNSAFE_HREF = /log-?out|sign-?out|delete|remove|destroy|purge/i;
 const MAX_ASSERTED_FIELDS = 2;
 const MAX_ASSERTED_BUTTONS = 1;
+// Extra loads per page; content that differs between loads (A/B variants, random data) is not asserted.
+const STABILITY_RELOADS = 3;
+// Script-driven links (no real href) are clicked to find their destination; bounded per page.
+const MAX_CLICK_PROBES = 12;
+const CLICKABLE_SELECTOR = 'a:not([href]), a[href="#"], a[href^="javascript:" i], [role=link]:not(a), [role=menuitem], [role=tab]';
 
 function usage() {
   console.log(`Discover safe, reachable UI workflows and capture evidence
@@ -73,7 +78,8 @@ function parseArgs(args) {
 
 function cleanUrl(value) {
   const url = new URL(value);
-  url.hash = "";
+  // Hash routes ("#/orders", "#!/orders") identify single-page-app screens; plain anchors do not.
+  if (!/^#!?\//.test(url.hash)) url.hash = "";
   return url.toString();
 }
 
@@ -121,7 +127,7 @@ async function newTextsAfter(page, before, timeout = 6000) {
 
 /** Collect page content candidates: headings, labelled fields, buttons, and links. */
 async function inventory(page) {
-  return page.evaluate(() => {
+  return page.evaluate((clickableSelector) => {
     const norm = (value) => (value || "").replace(/\s+/g, " ").trim();
     const visible = (element) => {
       const rect = element.getBoundingClientRect();
@@ -160,8 +166,60 @@ async function inventory(page) {
     const links = [...document.querySelectorAll("a[href]")]
       .filter(visible)
       .map((anchor) => ({ text: norm(anchor.innerText || anchor.getAttribute("aria-label")), href: anchor.href }));
-    return { headings, fields, buttons, links };
-  });
+    const clickables = unique(
+      [...document.querySelectorAll(clickableSelector)]
+        .filter(visible)
+        .map((element) => norm(element.innerText || element.getAttribute("aria-label")))
+        .filter((text) => text && text.length <= 60 && /[a-z]/i.test(text))
+    );
+    return { headings, fields, buttons, links, clickables };
+  }, CLICKABLE_SELECTOR);
+}
+
+/**
+ * Keep only inventory entries present on every one of several loads of the page. Each extra load
+ * uses a fresh browser context seeded with the post-login state, so per-session variation such as
+ * cookie-bucketed A/B tests shows up the way it will across separate test runs.
+ */
+async function stableInventory(browser, baseState, viewport, inv, url) {
+  const stable = { ...inv };
+  for (let load = 0; load < STABILITY_RELOADS; load += 1) {
+    const context = await browser.newContext({ viewport, storageState: baseState });
+    try {
+      const page = await context.newPage();
+      await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => {});
+      await settle(page);
+      // A load that lands elsewhere (session-bound or non-deep-linkable state) proves nothing.
+      if (cleanUrl(page.url()) !== url) return { stable: inv, dropped: [] };
+      const again = await inventory(page);
+      for (const field of ["headings", "fields", "buttons"]) {
+        const present = new Set(again[field]);
+        stable[field] = stable[field].filter((name) => present.has(name));
+      }
+    } finally {
+      await context.close();
+    }
+  }
+  const dropped = ["headings", "fields", "buttons"].flatMap((field) => inv[field].filter((name) => !stable[field].includes(name)));
+  return { stable, dropped };
+}
+
+/** Click script-driven links and return the same-origin destinations they navigate to. */
+async function probeClickables(page, names, url, origin) {
+  const found = [];
+  for (const name of names.slice(0, MAX_CLICK_PROBES)) {
+    const target = await firstVisible(controlCandidates(page, name));
+    if (!target) continue;
+    await target.click({ timeout: 5000 }).catch(() => {});
+    await settle(page);
+    const landed = cleanUrl(page.url());
+    if (landed === url) continue;
+    if (new URL(landed).origin === origin) found.push({ name, url: landed });
+    await page.goto(url, { waitUntil: "domcontentloaded" }).catch(() => {});
+    await settle(page);
+    if (cleanUrl(page.url()) !== url) break; // the page cannot be revisited directly; stop probing it
+  }
+  return found;
 }
 
 /** Keep only candidates that the Gherkin step strategies can resolve on the live page. */
@@ -488,6 +546,10 @@ async function discover(options) {
     }
 
     const authenticated = Boolean(login);
+    // Only a login is worth carrying into stability samples; anything else (for example A/B bucket
+    // cookies set by the entry page) would hide per-session variation.
+    let baseState = login ? await context.storageState() : undefined;
+    let reauthentications = 0;
     while (queue.length && doc.pages.length < options.maxPages) {
       const item = queue.shift();
       if (!item.current && stateByUrl.has(item.url)) {
@@ -499,10 +561,34 @@ async function discover(options) {
         await settle(page);
         item.url ??= cleanUrl(page.url());
       } catch (error) {
+        // Slow or overloaded servers often succeed on a second attempt; retry once at the back of the queue.
+        if (!item.retried) {
+          queue.push({ ...item, retried: true });
+          continue;
+        }
         doc.blockers.push({ id: recorder.uniqueId("blk-navigation"), kind: "navigation", description: `Could not inspect ${item.url}: ${error.message.split("\n")[0]}` });
         continue;
       }
       const currentUrl = cleanUrl(page.url());
+      // Redirected back to the original login page: the session ended (timeout, server reset).
+      // Log in again and retry. A credential prompt on the requested page itself is a deliberate
+      // re-authentication gate and is handled below as a blocker, never filled in automatically.
+      if (login && !item.current && stateByUrl.get(currentUrl) === login.stateId && item.url !== currentUrl) {
+        if (reauthentications < 3 && !item.reauthenticated) {
+          reauthentications += 1;
+          try {
+            await submitNativeLogin(page, credentials);
+            await settle(page);
+            baseState = await context.storageState();
+            queue.unshift({ ...item, reauthenticated: true });
+          } catch (error) {
+            doc.blockers.push({ id: recorder.uniqueId("blk-reauthentication"), kind: "authentication", description: `Session ended and re-login failed: ${error.message.split("\n")[0]}` });
+          }
+        } else {
+          doc.blockers.push({ id: recorder.uniqueId("blk-session-ended"), kind: "authentication", description: `${item.url} redirected to the login page (session ended); not traversed.` });
+        }
+        continue;
+      }
       if (stateByUrl.has(currentUrl)) {
         stateByUrl.set(item.url, stateByUrl.get(currentUrl));
         if (item.viaActionId) recorder.action(item.viaActionId).toStateId = stateByUrl.get(currentUrl);
@@ -513,8 +599,9 @@ async function discover(options) {
         continue;
       }
 
-      const inv = await inventory(page);
-      const route = new URL(currentUrl).pathname;
+      const { stable: inv, dropped } = await stableInventory(browser, baseState, doc.run.viewport, await inventory(page), currentUrl);
+      if (dropped.length) doc.frontier.missingRequirements.push(`${currentUrl}: content changed between loads and is not asserted: ${dropped.slice(0, 5).join("; ")}`);
+      const route = new URL(currentUrl).pathname + (new URL(currentUrl).hash || "");
       const key = recorder.pageKey(route);
       const via = item.viaActionId ? recorder.action(item.viaActionId) : null;
       const viaName = via?.kind === "click" ? doc.elements.find((element) => element.id === via.elementId)?.label : "";
@@ -551,6 +638,18 @@ async function discover(options) {
         });
         queue.push({ url: href, viaActionId: actionId, depth: item.depth + 1 });
       }
+
+      const probeNames = inv.clickables.filter((text) => !UNSAFE_LINK_TEXT.test(text));
+      for (const { name: linkName, url: href } of await probeClickables(page, probeNames, currentUrl, origin)) {
+        if (seenHrefs.has(href) || stateByUrl.has(href) || UNSAFE_HREF.test(new URL(href).pathname)) continue;
+        seenHrefs.add(href);
+        const actionId = recorder.addControl({
+          stateId: info.stateId, key: `${key}-${slug(linkName)}`, kind: "link", name: linkName,
+          recipe: { strategy: "text", text: linkName, exact: true }, verifiedMatches: 1,
+          action: { kind: "click", risk: "navigation", waitCondition: "destination DOM loaded", expected: `Navigation to ${new URL(href).pathname}`, actual: `Script-driven navigation: ${href}`, evidenceIds },
+        });
+        queue.push({ url: href, viaActionId: actionId, depth: item.depth + 1 });
+      }
     }
 
     for (const action of doc.actions) {
@@ -583,17 +682,24 @@ async function discover(options) {
   }
 }
 
-/** Items present on at least half of the authenticated pages are shared chrome, not page content. */
+/**
+ * Items present on at least half of the page templates are shared chrome, not page content.
+ * Pages are grouped by route (query strings ignored), so many records of one template, such as
+ * product detail pages, count once instead of turning that template's content into chrome.
+ */
 function sharedChrome(pageInfos, field) {
-  if (pageInfos.length < 3) return new Set();
-  const counts = new Map();
+  const byTemplate = new Map();
   for (const info of pageInfos) {
-    for (const item of info[field]) {
-      const name = typeof item === "string" ? item : item.name;
-      counts.set(name, (counts.get(name) || 0) + 1);
-    }
+    const names = byTemplate.get(info.route) || new Set();
+    for (const item of info[field]) names.add(typeof item === "string" ? item : item.name);
+    byTemplate.set(info.route, names);
   }
-  return new Set([...counts].filter(([, count]) => count >= Math.ceil(pageInfos.length / 2)).map(([name]) => name));
+  if (byTemplate.size < 3) return new Set();
+  const counts = new Map();
+  for (const names of byTemplate.values()) {
+    for (const name of names) counts.set(name, (counts.get(name) || 0) + 1);
+  }
+  return new Set([...counts].filter(([, count]) => count >= Math.ceil(byTemplate.size / 2)).map(([name]) => name));
 }
 
 /** Click actions leading from the landing page to this page, following each page's inbound link. */

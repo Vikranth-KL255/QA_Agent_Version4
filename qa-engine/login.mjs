@@ -62,13 +62,15 @@ async function firstVisible(candidates) {
  * @returns {Promise<null | { username: any, password: any, submit: any }>}
  */
 export async function findLoginForm(page) {
+  // Labels also match containers such as <form aria-label="Login">; only fill real inputs.
+  const inputs = page.locator("input, textarea");
   const password = await firstVisible([
-    page.getByLabel(/password/i),
+    page.getByLabel(/password/i).and(inputs),
     page.locator('input[type="password"]'),
   ]);
   if (!password) return null;
   const username = await firstVisible([
-    page.getByLabel(USERNAME_PATTERN),
+    page.getByLabel(USERNAME_PATTERN).and(inputs),
     page.getByRole("textbox", { name: USERNAME_PATTERN }),
     page.getByPlaceholder(USERNAME_PATTERN),
     page.locator('input[autocomplete="username"], input[type="email"], input[name*="user" i], input[name*="login" i]'),

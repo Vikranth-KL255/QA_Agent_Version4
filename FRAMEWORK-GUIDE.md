@@ -216,6 +216,29 @@ Pages behind a re-authentication form are recorded as blockers. Unvisited links
 remain in `frontier.unvisitedBranchIds`; they are not reported as completed
 workflows.
 
+Behaviour for sites that are not built from plain links:
+
+- **Script-driven navigation.** Named links without a real address
+  (`href="#"`, `javascript:`, no `href`) and `link`/`menuitem`/`tab` roles are
+  clicked (up to 12 per page). If the address changes, the destination is
+  queued like a normal link. Controls matching logout, delete, remove, save,
+  submit, cancel, reset, purge, or destroy are never clicked.
+- **Hash routes.** `#/orders` and `#!/orders` count as separate pages; plain
+  `#section` anchors do not.
+- **Stable assertions only.** Each page is loaded three more times, each in a
+  fresh browser session carrying only the login. Headings, fields, and buttons
+  that change between loads (A/B variants, random content, pop-ups) are not
+  asserted and are listed in `frontier.missingRequirements`. A page with no
+  stable content becomes a `@manual` scenario.
+- **Page templates.** Content shared by at least half of the page templates is
+  treated as layout. Pages of one template (for example `item?id=1..6`) count
+  once, so their content is still asserted.
+- **Session recovery.** If a page redirects back to the login page, discovery
+  logs in again and retries (at most 3 times per run). A password prompt on the
+  requested page itself is a deliberate gate and is recorded as a blocker.
+- **Timeouts.** A page that fails to load is retried once before it is recorded
+  as a blocker.
+
 Validate and render the handoff:
 
 ```powershell
@@ -308,8 +331,19 @@ npm run gherkin -- `
 
 A saved session is optional. Without one, `Given the user is authenticated`
 logs in through the native form with the configured credentials. It succeeds
-when no password field remains visible. Failure screenshots are saved as
-`qa-runs/gherkin-failure-<timestamp>.png`.
+when no password field remains visible.
+
+Each run writes a Git-ignored folder `qa-runs/<yyyymmdd-hhmmss>/` containing:
+
+- `run.json` - target, features, tags, workers, start/finish time, exit code
+- `cucumber.json` - raw Cucumber results
+- `failure-<feature>--<scenario>.png` - full-page screenshot per failed scenario
+- `EXECUTION_REPORT.md` - pass/fail summary, failures (failed step, error,
+  screenshot), and a per-scenario table
+
+Step counts in the report are Gherkin steps only; Cucumber's console total
+also counts hooks. To re-render a report for an existing run:
+`node qa-engine/execution-report.mjs qa-runs/<run-id>`.
 
 The generic steps cover authentication, navigation, selecting controls and
 dropdown options, filling labelled fields (including approved and invalid
@@ -428,8 +462,8 @@ secrets in feature files, screenshots, reports, or console output.
 **Threat:** `qa-runs/*.json` can contain reusable cookies or authentication
 state. Anyone with the file may access the test account.
 
-**Controls:** `qa-runs/*.json`, `qa-runs/*.log`, `qa-runs/*.png`, and
-`artifacts/runs/` are Git-ignored. Restrict filesystem access, delete
+**Controls:** `qa-runs/*.json`, `qa-runs/*.log`, `qa-runs/*.png`, per-run
+folders `qa-runs/*/`, and `artifacts/runs/` are Git-ignored. Restrict filesystem access, delete
 expired state files, use least-privilege test accounts, and rotate sessions.
 Never upload storage state to tickets or source control.
 
@@ -484,7 +518,14 @@ application data isolated.
 ## Current limitations
 
 - Native login automation is generic but SSO, MFA, CAPTCHA, and ambiguous forms
-  require manual or organization-specific adapters.
+  require manual or organization-specific adapters. Pages behind a browser
+  HTTP-auth dialog (Basic/Digest) become `@manual` scenarios.
+- Controls without a visible or accessible name (for example an icon-only cart
+  link) cannot be expressed as business-readable steps and are not traversed.
+- Buttons are not clicked during discovery, so screens reached only through a
+  button (rather than a link, menu item, or tab) are not discovered.
+- Validated on OrangeHRM, Sauce Demo, the-internet.herokuapp.com, and
+  books.toscrape.com.
 - Gherkin is generated from a validated `discovery.json`; it is not inferred
   from a raw URL.
 - Assertions come from what the crawler saw, such as headings, field labels,

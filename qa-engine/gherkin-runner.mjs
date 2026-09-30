@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 
-import { existsSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { writeExecutionReport } from "./execution-report.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const stepsFile = join(projectRoot, "qa-engine", "gherkin-steps.mjs");
@@ -80,7 +81,35 @@ function main(args) {
   }
 
   const config = parseArgs(args);
+  // Runs started in the same second (for example concurrent pipelines) get a numeric suffix;
+  // a non-recursive mkdir fails atomically when another run already claimed the name.
+  const baseRunId = new Date().toISOString().replace(/[-:]/g, "").replace(/\..+/, "").replace("T", "-");
+  mkdirSync(join(projectRoot, "qa-runs"), { recursive: true });
+  let runId = baseRunId;
+  for (let n = 2; ; n += 1) {
+    try {
+      mkdirSync(join(projectRoot, "qa-runs", runId));
+      break;
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+      runId = `${baseRunId}-${n}`;
+    }
+  }
+  const runDir = join(projectRoot, "qa-runs", runId);
+  const runMeta = {
+    runId,
+    url: config.url,
+    features: relative(projectRoot, config.featurePath).replace(/\\/g, "/"),
+    tags: config.tags,
+    parallel: config.parallel,
+    startedAt: new Date().toISOString(),
+  };
+  writeFileSync(join(runDir, "run.json"), JSON.stringify(runMeta, null, 2));
+
   const cucumberArgs = [cucumberBin, "--require", stepsFile, config.featurePath];
+  // Relative to cwd: an absolute Windows path's drive-letter colon breaks Cucumber's "format:path" parsing.
+  const jsonOutput = relative(projectRoot, join(runDir, "cucumber.json")).replace(/\\/g, "/");
+  cucumberArgs.push("--format", "progress", "--format", `json:${jsonOutput}`);
   if (config.tags) cucumberArgs.push("--tags", config.tags);
   if (config.parallel > 1) cucumberArgs.push("--parallel", String(config.parallel));
   const child = spawn(
@@ -95,6 +124,7 @@ function main(args) {
         QA_BASE_URL: config.url,
         QA_STORAGE_STATE: config.storageState,
         QA_HEADED: config.headed ? "true" : "false",
+        QA_RUN_DIR: runDir,
       },
     }
   );
@@ -105,6 +135,16 @@ function main(args) {
   });
   child.on("exit", (code, signal) => {
     process.exitCode = signal ? 1 : code ?? 1;
+    writeFileSync(
+      join(runDir, "run.json"),
+      JSON.stringify({ ...runMeta, finishedAt: new Date().toISOString(), exitCode: process.exitCode }, null, 2)
+    );
+    try {
+      const { reportPath } = writeExecutionReport(runDir);
+      console.log(`\nExecution report: ${relative(projectRoot, reportPath)}`);
+    } catch (error) {
+      console.error(`Unable to write the execution report: ${error.message}`);
+    }
   });
 }
 

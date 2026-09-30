@@ -12,7 +12,7 @@ controls.
 - `qa-engine/` - Gherkin runner, step definitions, login helper, pipeline, record/replay
 - `workflow-discovery-runs/<run>/` - discovery output (`discovery.json`, report, evidence)
 - `feature_specs/<run>/` - generated `.feature` files and `handoff.json`
-- `qa-runs/` - local sessions, logs, and failure screenshots (Git-ignored)
+- `qa-runs/` - local sessions, logs, and per-run folders with `EXECUTION_REPORT.md` and failure screenshots (Git-ignored)
 
 ## Quick start
 

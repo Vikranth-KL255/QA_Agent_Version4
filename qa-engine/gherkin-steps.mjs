@@ -1,6 +1,8 @@
 import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { After, Before, Given, Then, When, setDefaultTimeout } from "@cucumber/cucumber";
+import { screenshotName } from "./execution-report.mjs";
 import { passwordFieldVisible, resolveCredentials, submitNativeLogin, waitForLoginForm } from "./login.mjs";
 import {
   buttonCandidates,
@@ -39,8 +41,11 @@ async function assertVisibleText(page, text) {
   await waitForFirstVisible(() => textCandidates(page, text), `text "${text}"`);
 }
 
+// The runner creates a per-run directory; direct cucumber-js invocations fall back to qa-runs/.
+const RUN_DIR = process.env.QA_RUN_DIR || "qa-runs";
+
 Before(async function () {
-  mkdirSync("qa-runs", { recursive: true });
+  mkdirSync(RUN_DIR, { recursive: true });
   if (!process.env.QA_BASE_URL) throw new Error("QA_BASE_URL is not set. Use npm run gherkin -- --url <url>.");
   const headed = process.env.QA_HEADED === "true";
   this.browser = await chromium.launch({ headless: !headed });
@@ -55,7 +60,8 @@ Before(async function () {
 
 After(async function (scenario) {
   if (scenario.result?.status === "FAILED" && this.page) {
-    await this.page.screenshot({ path: `qa-runs/gherkin-failure-${Date.now()}.png`, fullPage: true }).catch(() => {});
+    const file = screenshotName(scenario.gherkinDocument?.feature?.name, scenario.pickle.name);
+    await this.page.screenshot({ path: join(RUN_DIR, file), fullPage: true }).catch(() => {});
   }
   await this.context?.close();
   await this.browser?.close();

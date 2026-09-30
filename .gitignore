@@ -5,3 +5,4 @@ qa-runs/*.json
 qa-runs/*.log
 qa-runs/*.png
 artifacts/runs/
+qa-runs/*/

@@ -10,11 +10,13 @@ controls.
 - `ui-workflow-discovery/` - discovery crawler, schema, validator, and report renderer
 - `gherkin-feature-authoring/` - feature generator and verifier
 - `qa-engine/` - Gherkin runner, step definitions, login helper, pipeline, record/replay
+- `project-config/` - per-project configuration, customization hooks, example configs
+- `.github/workflows/` - GitHub Actions CI/CD automation
 - `workflow-discovery-runs/<run>/` - discovery output (`discovery.json`, report, evidence)
 - `feature_specs/<run>/` - generated `.feature` files and `handoff.json`
 - `qa-runs/` - local sessions, logs, and per-run folders with `EXECUTION_REPORT.md` and failure screenshots (Git-ignored)
 
-## Quick start
+## Quick start (manual)
 
 ```powershell
 npm install
@@ -28,3 +30,26 @@ npm run pipeline -- --url <login-or-entry-url> `
 ```
 
 OrangeHRM demo: `npm run demo:orangehrm:full`.
+
+## Quick start (with CI/CD automation)
+
+For automatic discovery → generation → execution on PR/schedule:
+
+```powershell
+# 1. Initialize project config
+npm run setup
+
+# 2. Customize project-config/qa.config.json with your app URL
+
+# 3. Push to GitHub
+git push
+
+# 4. GitHub Actions runs automatically:
+#    - On PR to main/develop
+#    - Daily 2am UTC
+#    - On manual trigger
+#
+# Results: saved locally + commented on PR
+```
+
+See [project-config/README.md](project-config/README.md) for configuration details.

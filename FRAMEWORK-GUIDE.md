@@ -75,7 +75,9 @@ step definition in `qa-engine/gherkin-steps.mjs`.
 
 ## Configure an application
 
-Copy the safe template and edit only the local file:
+### Manual setup (direct CLI usage)
+
+For one-off discovery runs, copy the example config:
 
 ```powershell
 Copy-Item qa.config.example.json qa.config.local.json
@@ -106,8 +108,50 @@ Example local configuration:
 Set-Content .env.local 'QA_PASSWORD=approved-password'
 ```
 
-For company environments, replace `.env.local` with a secret manager or CI/CD
-secret. Do not send credentials in Chat.
+### Project setup (with GitHub Actions CI/CD)
+
+For repeatable, automated testing via GitHub Actions:
+
+```powershell
+npm run setup
+# Prompts for: app name, URL, credentials env vars, max pages, workers
+# Creates: project-config/qa.config.json
+```
+
+Customize `project-config/qa.config.json`:
+
+```json
+{
+  "application": {
+    "name": "My App",
+    "url": "https://myapp.com/login",
+    "locale": "en-US"
+  },
+  "authentication": {
+    "usernameEnv": "QA_USERNAME",
+    "passwordEnv": "QA_PASSWORD",
+    "strategy": "native"
+  },
+  "discovery": { "maxPages": 25 },
+  "execution": { "parallel": 4 },
+  "testData": { "searchKeywords": [], "recordIds": [] }
+}
+```
+
+On GitHub, set secrets:
+- `QA_USERNAME` = approved username
+- `QA_PASSWORD` = approved password
+
+When you push to `main` or `develop`, GitHub Actions automatically:
+1. Discovers workflows
+2. Generates Gherkin features
+3. Runs tests in parallel
+4. Posts results to PR comments
+5. Saves reports locally
+
+For company environments, replace Git secrets with a secret manager. Do not send credentials in Chat.
+
+See [project-config/README.md](project-config/README.md) for detailed customization (custom login, selectors, test data).
 
 Discovery, `npm run auth`, and the Gherkin runner resolve credentials the same
 way:

@@ -2,10 +2,10 @@
   "schemaVersion": "1.0.0",
   "discoveryRunId": "orangehrm-full-discovery-20260924g",
   "discoveryPath": "E:\\Kovan\\QA_Agent_Version_PLMCP_R_P\\QA_Agent_Version4\\workflow-discovery-runs\\orangehrm-full-discovery-20260924g\\discovery.json",
-  "generatedAt": "2026-09-24T08:38:31.302Z",
+  "generatedAt": "2026-09-30T16:35:55.045Z",
   "sourceIntegrity": {
-    "discoveryJsonSha256": "ea264da0b68e0f81fceda65735d42fb3372c9ad572c43137b7aedd043237fa4f",
-    "verifiedAt": "2026-09-24T08:38:31.306Z"
+    "discoveryJsonSha256": "cdc2016a73d6382a53f2a5b9f0ac7ae6b4e12ad02212f3346d07addfec5f405f",
+    "verifiedAt": "2026-09-30T16:35:55.047Z"
   },
   "features": [
     {

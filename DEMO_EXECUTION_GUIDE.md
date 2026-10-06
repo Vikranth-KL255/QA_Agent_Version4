@@ -200,6 +200,16 @@ npm run pipeline -- \
 
 ## Using Your Own Application
 
+### Reset before switching to a new project
+
+Use this when you want to keep the same framework but remove old application data before starting a different project:
+
+```bash
+npm run reset
+```
+
+This clears generated discovery folders, feature specs, QA run folders, and local app-specific files while leaving the reusable framework code in place.
+
 ### Option 1: Interactive Setup
 
 ```bash

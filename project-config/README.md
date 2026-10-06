@@ -27,7 +27,12 @@ project-config/
 
 ## Quick Start
 
-1. Copy `qa.config.json` and customize:
+1. If you are switching from another app, clear old generated data:
+   ```bash
+   npm run reset
+   ```
+
+2. Copy `qa.config.json` and customize:
    ```json
    {
      "application": {
@@ -41,13 +46,13 @@ project-config/
    }
    ```
 
-2. Set environment variables:
+3. Set environment variables:
    ```bash
    export QA_USERNAME=testuser
    export QA_PASSWORD=testpass
    ```
 
-3. Run framework:
+4. Run framework:
    ```bash
    npm run pipeline -- --url https://yourapp.com/login \
      --discovery workflow-discovery-runs/<run-id>/discovery.json \

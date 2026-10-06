@@ -15,6 +15,17 @@ The framework includes a **fully automated GitHub Actions CI/CD pipeline** that:
 
 **No manual test execution needed** — push code → tests run automatically → results appear on PR.
 
+### Reusing the framework for a new project
+
+When switching from one application to another, do not delete the framework code itself. First clear the generated run data and local project values, then point the project config at the new app.
+
+```bash
+npm run reset
+npm run setup
+```
+
+`npm run reset` removes project-specific outputs such as discovery runs, generated feature files, QA execution folders, and local app secret files. This keeps the same reusable QA framework available for the next project without carrying over old app data.
+
 ---
 
 ## Architecture

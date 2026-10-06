@@ -23,6 +23,9 @@ npm install
 npx playwright install
 npm test
 
+# Reset old project data before switching to a new application
+npm run reset
+
 npm run discover -- --url <login-or-entry-url> --run-id <run>
 npm run pipeline -- --url <login-or-entry-url> `
   --discovery workflow-discovery-runs/<run>/discovery.json `
@@ -30,6 +33,18 @@ npm run pipeline -- --url <login-or-entry-url> `
 ```
 
 OrangeHRM demo: `npm run demo:orangehrm:full`.
+
+### Reuse the framework for a new project
+
+The framework itself stays the same. For a new app, update the configuration and clear generated outputs:
+
+```powershell
+npm run reset
+npm run setup
+# or edit project-config/qa.config.json manually
+```
+
+`npm run reset` removes generated discovery results, feature specs, local run folders, and local app-specific files while keeping the reusable QA framework code intact.
 
 ## Quick start (with CI/CD automation)
 

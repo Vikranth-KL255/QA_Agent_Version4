@@ -73,6 +73,23 @@ npm test
 It also checks that every step phrase the generator can write has a matching
 step definition in `qa-engine/gherkin-steps.mjs`.
 
+## Switching to a new project
+
+If you are reusing the same framework for another app, you do not need to
+remove the framework code itself. Clear the generated project artifacts and then
+point the config at the new app.
+
+```powershell
+npm run reset
+npm run setup
+# or edit project-config/qa.config.json
+```
+
+`npm run reset` removes the generated discovery data, generated feature specs,
+local run folders, and local project-specific files such as `.env.local` and
+`project-config/qa.config.local.json` while leaving the reusable QA engine
+intact.
+
 ## Configure an application
 
 ### Manual setup (direct CLI usage)

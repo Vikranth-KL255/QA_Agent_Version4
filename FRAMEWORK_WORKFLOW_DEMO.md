@@ -374,6 +374,7 @@ Framework: QA Agent v4.0
 ```
 DAY 1: SETUP
 ├─ Install framework: git clone + npm install
+├─ If switching from another app, clear old app data: npm run reset
 ├─ Create config: npm run setup
 │  └─ App name: OrangeHRM
 │  └─ URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
@@ -593,12 +594,13 @@ Based on discovery, framework auto-tests:
 
 ## Next Steps for Your Use
 
-1. **Setup**: `npm run setup` + enter app details
-2. **Discover**: `npm run discover -- --url <app-url> --run-id my-app`
-3. **Generate**: `npm run gherkin:generate`
-4. **Execute**: `npm run pipeline -- --run --parallel 4`
-5. **View Report**: Open `qa-runs/<timestamp>/EXECUTION_REPORT.md`
-6. **Automate**: Push to GitHub → Tests run automatically on PR
+1. **Reset old app data**: `npm run reset` (only when switching to a different app)
+2. **Setup**: `npm run setup` + enter app details
+3. **Discover**: `npm run discover -- --url <app-url> --run-id my-app`
+4. **Generate**: `npm run gherkin:generate`
+5. **Execute**: `npm run pipeline -- --run --parallel 4`
+6. **View Report**: Open `qa-runs/<timestamp>/EXECUTION_REPORT.md`
+7. **Automate**: Push to GitHub → Tests run automatically on PR
 
 ---
 

@@ -13,6 +13,11 @@ The framework includes a **fully automated GitHub Actions CI/CD pipeline** that:
 - ✅ Automatically posts results to PR comments
 - ✅ Saves browser-ready HTML and Markdown execution reports as workflow artifacts
 
+The HTML artifact shows the configured application name, feature-grouped
+scenarios, and each test step's result and duration. Download the workflow
+artifact and open `EXECUTION_REPORT.html` in a browser; the Markdown report is
+used for the PR comment and text-based review.
+
 **No manual test execution needed** — push code → tests run automatically → results appear on PR.
 
 ### Reusing the framework for a new project

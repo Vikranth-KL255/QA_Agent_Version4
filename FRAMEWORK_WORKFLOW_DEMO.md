@@ -311,7 +311,7 @@ SUMMARY: 42 passed, 0 failed in 45s
 After all tests run, Cucumber generates a JSON report. The framework parses this and creates a human-readable execution report with:
 - Pass/fail summary
 - Searchable and filterable scenario results
-- Step status, duration, and failure details
+- Application name and feature-grouped scenarios with each step's status and duration
 - Screenshot evidence for failed scenarios
 
 ### Command:
@@ -466,7 +466,7 @@ DAY 1: REPORTING (instant)
 ### 3. **Execution Report** (From Execution)
 - **What:** Results of test execution
 - **Formats:** Interactive HTML for browser viewing; Markdown for terminal and PR comments
-- **Contents:** Pass/fail, timings, searchable scenarios, failure details, and screenshot evidence
+- **Contents:** Application name, pass/fail, feature-grouped scenarios, per-step status and timing, failure details, and screenshot evidence
 - **Location:** qa-runs/20260930-143526/EXECUTION_REPORT.html and `EXECUTION_REPORT.md`
 
 ### 4. **Cucumber JSON** (Raw data)

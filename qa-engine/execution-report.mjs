@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 // Shared with gherkin-steps.mjs so a failure screenshot can be found from the Cucumber JSON alone.
 export function screenshotName(featureName, scenarioName) {
@@ -33,6 +35,30 @@ function firstLine(text) {
   return String(text || "").split(/\r?\n/).find((line) => line.trim())?.trim() || "";
 }
 
+export function resolveApplicationName(url) {
+  if (!url) return "Application";
+  let target;
+  try {
+    target = new URL(url);
+  } catch {
+    return "Application";
+  }
+
+  for (const configPath of [join(projectRoot, "project-config", "qa.config.json"), join(projectRoot, "qa.config.local.json")]) {
+    if (!existsSync(configPath)) continue;
+    try {
+      const config = JSON.parse(readFileSync(configPath, "utf8"));
+      const configuredUrl = config.application?.url;
+      const name = String(config.application?.name || "").trim();
+      if (configuredUrl && name && new URL(configuredUrl).origin === target.origin) return name;
+    } catch {
+      // An invalid optional config should not prevent report generation.
+    }
+  }
+
+  return target.hostname.replace(/^www\./, "");
+}
+
 export function summarize(cucumberJson) {
   const scenarios = [];
   for (const feature of cucumberJson) {
@@ -49,6 +75,13 @@ export function summarize(cucumberJson) {
         tags: (element.tags || []).map((tag) => tag.name),
         status: scenarioStatus(allSteps),
         steps: gherkinSteps.length,
+        stepResults: gherkinSteps.map((step) => ({
+          keyword: String(step.keyword || "").trim(),
+          text: step.name || "Undefined step",
+          status: step.result?.status || "unknown",
+          durationNs: step.result?.duration || 0,
+          error: firstLine(step.result?.error_message).replace(/^Error:\s*/, ""),
+        })),
         stepsPassed: gherkinSteps.filter((step) => step.result?.status === "passed").length,
         durationNs: allSteps.reduce((total, step) => total + (step.result?.duration || 0), 0),
         failedStep: failedStep ? `${failedStep.keyword || ""}${failedStep.name || "(hook)"}`.trim() : "",
@@ -82,11 +115,11 @@ const escapeHtml = (text) =>
     "'": "&#39;",
   })[character]);
 
-export function renderReport(summary, { runId, url, features, tags, exitCode, runDir }) {
+export function renderReport(summary, { applicationName, runId, url, features, tags, exitCode, runDir }) {
   const { totals, scenarios } = summary;
   const result = totals.failed || totals.other || exitCode ? "FAILED" : "PASSED";
   const lines = [
-    "# Execution Report",
+    `# ${applicationName || "Application"} - Execution Report`,
     "",
     `Run **${runId}**: **${result}**`,
     "",
@@ -121,11 +154,21 @@ export function renderReport(summary, { runId, url, features, tags, exitCode, ru
         `${scenario.stepsPassed}/${scenario.steps} | ${formatDuration(scenario.durationNs)} |`
     );
   }
+  lines.push("", "## Scenario Steps", "");
+  for (const scenario of scenarios) {
+    lines.push(`### ${escapeCell(scenario.feature)} - ${escapeCell(scenario.name)}`, "", `**Result:** ${scenario.status}`, "");
+    for (const [index, step] of (scenario.stepResults || []).entries()) {
+      const duration = formatDuration(step.durationNs);
+      lines.push(`${index + 1}. **${step.status}** - ${step.keyword} ${escapeCell(step.text)} (${duration})`);
+      if (step.error) lines.push(`   - Error: ${escapeCell(step.error)}`);
+    }
+    lines.push("");
+  }
   lines.push("");
   return lines.join("\n");
 }
 
-export function renderHtmlReport(summary, { runId, url, features, tags, exitCode, runDir, finishedAt }) {
+export function renderHtmlReport(summary, { applicationName, runId, url, features, tags, exitCode, runDir, finishedAt }) {
   const { totals, scenarios } = summary;
   const result = totals.failed || totals.other || exitCode ? "FAILED" : "PASSED";
   const passRate = totals.scenarios ? Math.round((totals.passed / totals.scenarios) * 100) : 0;
@@ -133,7 +176,7 @@ export function renderHtmlReport(summary, { runId, url, features, tags, exitCode
   const orderedScenarios = [...scenarios].sort(
     (left, right) => (statusRank[left.status] ?? 1) - (statusRank[right.status] ?? 1)
   );
-  const scenarioCards = orderedScenarios.map((scenario) => {
+  const renderScenario = (scenario) => {
     const status = ["passed", "failed"].includes(scenario.status) ? scenario.status : "other";
     const searchText = [scenario.feature, scenario.name, ...scenario.tags, scenario.failedStep, scenario.error]
       .join(" ")
@@ -148,6 +191,15 @@ export function renderHtmlReport(summary, { runId, url, features, tags, exitCode
           ${scenario.failedStep ? `<p><strong>Failed step</strong><br>${escapeHtml(scenario.failedStep)}</p>` : ""}
           ${scenario.error ? `<p><strong>Error</strong></p><pre>${escapeHtml(scenario.error)}</pre>` : ""}
         </div>`;
+    const stepRows = (scenario.stepResults || []).map((step, index) => {
+      const stepStatus = ["passed", "failed"].includes(step.status) ? step.status : "other";
+      return `<li class="step-row step-${stepStatus}">
+        <span class="step-index">${index + 1}</span>
+        <span class="step-description"><strong>${escapeHtml(step.keyword)}</strong> ${escapeHtml(step.text)}${step.error ? `<small class="step-error">${escapeHtml(step.error)}</small>` : ""}</span>
+        <span class="step-status status-${stepStatus}">${escapeHtml(step.status)}</span>
+        <span class="step-duration">${formatDuration(step.durationNs)}</span>
+      </li>`;
+    }).join("");
 
     return `<details class="scenario" data-status="${status}" data-search="${escapeHtml(searchText)}">
       <summary>
@@ -163,10 +215,25 @@ export function renderHtmlReport(summary, { runId, url, features, tags, exitCode
           <div><span>Duration</span><strong>${formatDuration(scenario.durationNs)}</strong></div>
           <div><span>Tags</span><strong>${tagsMarkup || "None"}</strong></div>
         </div>
+        <h4 class="steps-heading">Test steps <span>${scenario.stepResults?.length || 0}</span></h4>
+        <ol class="step-list">${stepRows || '<li class="no-steps">No Gherkin steps were recorded.</li>'}</ol>
         ${failureDetails}
         ${screenshot}
       </div>
     </details>`;
+  };
+  const featureGroups = new Map();
+  for (const scenario of orderedScenarios) {
+    if (!featureGroups.has(scenario.feature)) featureGroups.set(scenario.feature, []);
+    featureGroups.get(scenario.feature).push(scenario);
+  }
+  const scenarioGroups = [...featureGroups].map(([feature, items]) => {
+    const passed = items.filter((scenario) => scenario.status === "passed").length;
+    const failed = items.filter((scenario) => scenario.status === "failed").length;
+    return `<section class="feature-group" data-feature-group>
+      <header class="feature-heading"><h3>${escapeHtml(feature)}</h3><span>${items.length} scenarios · ${passed} passed · ${failed} failed</span></header>
+      <div class="feature-scenarios">${items.map(renderScenario).join("\n")}</div>
+    </section>`;
   }).join("\n");
 
   return `<!doctype html>
@@ -175,7 +242,7 @@ export function renderHtmlReport(summary, { runId, url, features, tags, exitCode
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Execution Report · ${escapeHtml(runId)}</title>
+  <title>${escapeHtml(applicationName || "Application")} · Execution Report</title>
   <style>
     :root { font-family: "Segoe UI", Aptos, sans-serif; color: #202e2a; background: #f3f6f4; font-synthesis: none; }
     * { box-sizing: border-box; }
@@ -211,6 +278,11 @@ export function renderHtmlReport(summary, { runId, url, features, tags, exitCode
     .toolbar button { padding: 0 14px; cursor: pointer; }
     .toolbar input:focus, .toolbar select:focus, .toolbar button:focus-visible, summary:focus-visible { outline: 3px solid #83c9b5; outline-offset: 2px; }
     .scenario-list { display: grid; gap: 8px; }
+    .feature-group { margin: 0 0 22px; }
+    .feature-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 9px; }
+    .feature-heading h3 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+    .feature-heading span { color: #71807a; font-size: 12px; white-space: nowrap; }
+    .feature-scenarios { display: grid; gap: 8px; }
     .scenario { border: 1px solid #dce5e0; border-radius: 6px; background: #fff; }
     .scenario[hidden] { display: none; }
     .scenario summary { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto 20px; align-items: center; gap: 14px; min-height: 68px; padding: 12px 16px; cursor: pointer; list-style: none; }
@@ -227,6 +299,19 @@ export function renderHtmlReport(summary, { runId, url, features, tags, exitCode
     .chevron { color: #65756e; font-size: 19px; text-align: center; }
     .scenario[open] .chevron { transform: rotate(45deg); }
     .scenario-content { padding: 0 18px 18px; border-top: 1px solid #edf1ee; }
+    .steps-heading { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; font-size: 14px; }
+    .steps-heading span { color: #71807a; font-size: 12px; font-weight: 500; }
+    .step-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .step-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 78px 55px; align-items: start; gap: 10px; padding: 10px; border: 1px solid #e5ece8; border-radius: 4px; background: #fbfcfb; font-size: 12px; }
+    .step-index { color: #71807a; text-align: center; }
+    .step-description { min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
+    .step-description strong { color: #4e625a; }
+    .step-status { justify-self: start; padding: 3px 6px; border-radius: 3px; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .step-duration { color: #71807a; text-align: right; white-space: nowrap; }
+    .step-error { display: block; margin-top: 5px; color: #983b30; }
+    .step-failed { border-color: #efc6bf; background: #fff8f6; }
+    .step-other { background: #fffcf3; }
+    .no-steps { padding: 12px; color: #71807a; }
     .detail-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 16px 0; }
     .detail-grid span, .detail-grid strong { display: block; }
     .detail-grid strong { color: #34463f; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
@@ -248,11 +333,11 @@ export function renderHtmlReport(summary, { runId, url, features, tags, exitCode
   <main class="page">
     <div class="topline"><span class="brand"><span class="brand-mark"></span>QA AUTOMATION</span><span>Execution report</span></div>
     <header class="run-head">
-      <div><h1>Test run results</h1><p class="run-id">Run ${escapeHtml(runId)}</p></div>
+      <div><h1>${escapeHtml(applicationName || "Application")}</h1><p class="run-id">Execution report · Run ${escapeHtml(runId)}</p></div>
       <span class="verdict verdict-${result.toLowerCase()}">${result}</span>
     </header>
     <dl class="meta">
-      <div><dt>Application</dt><dd>${escapeHtml(url)}</dd></div>
+      <div><dt>Application URL</dt><dd>${escapeHtml(url)}</dd></div>
       <div><dt>Feature source</dt><dd>${escapeHtml(features)}</dd></div>
       <div><dt>Tag filter</dt><dd>${escapeHtml(tags || "All scenarios")}</dd></div>
       <div><dt>Finished</dt><dd>${escapeHtml(finishedAt || "Not recorded")}</dd></div>
@@ -273,7 +358,7 @@ export function renderHtmlReport(summary, { runId, url, features, tags, exitCode
         <select id="status-filter" aria-label="Filter by result"><option value="all">All results</option><option value="failed">Failed</option><option value="other">Other</option><option value="passed">Passed</option></select>
         <button id="clear-filters" type="button">Clear filters</button>
       </div>
-      <div class="scenario-list" id="scenario-list">${scenarioCards}</div>
+      <div id="scenario-list">${scenarioGroups}</div>
       <p class="empty-state" id="empty-state" hidden>No scenarios match these filters.</p>
     </section>
   </main>
@@ -281,6 +366,7 @@ export function renderHtmlReport(summary, { runId, url, features, tags, exitCode
     const search = document.querySelector('#scenario-search');
     const filter = document.querySelector('#status-filter');
     const cards = [...document.querySelectorAll('.scenario')];
+    const groups = [...document.querySelectorAll('[data-feature-group]')];
     const count = document.querySelector('#visible-count');
     const empty = document.querySelector('#empty-state');
     function applyFilters() {
@@ -292,6 +378,9 @@ export function renderHtmlReport(summary, { runId, url, features, tags, exitCode
         const matchesStatus = selected === 'all' || card.dataset.status === selected;
         card.hidden = !(matchesText && matchesStatus);
         if (!card.hidden) visible += 1;
+      }
+      for (const group of groups) {
+        group.hidden = !group.querySelector('.scenario:not([hidden])');
       }
       count.textContent = 'Showing ' + visible + ' of ' + cards.length + ' scenarios';
       empty.hidden = visible !== 0;
@@ -319,6 +408,7 @@ export function writeExecutionReport(runDir) {
   const summary = summarize(raw ? JSON.parse(raw) : []);
   const reportPath = join(runDir, "EXECUTION_REPORT.md");
   const reportOptions = {
+    applicationName: meta.applicationName || resolveApplicationName(meta.url || ""),
     runId: meta.runId || runDir.split(/[\\/]/).pop(),
     url: meta.url || "(not recorded)",
     features: meta.features || "(not recorded)",

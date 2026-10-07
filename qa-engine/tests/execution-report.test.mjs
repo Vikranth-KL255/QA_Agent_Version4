@@ -48,12 +48,23 @@ test("summarize counts scenarios, Gherkin steps, and failure details", () => {
     { scenarios: 2, passed: 1, failed: 1, steps: 5, stepsPassed: 3 }
   );
   assert.equal(scenarios[0].durationNs, 4e9);
+  assert.equal(scenarios[0].stepResults.length, 2);
+  assert.deepEqual(
+    scenarios[1].stepResults.map(({ text, status }) => ({ text, status })),
+    [
+      { text: "the user is authenticated", status: "passed" },
+      { text: 'the application displays "Nope"', status: "failed" },
+      { text: "the user sees the button", status: "skipped" },
+    ]
+  );
   assert.equal(scenarios[1].failedStep, 'Then the application displays "Nope"');
   assert.equal(scenarios[1].error, "Timed out");
 });
 
 test("renderReport lists failures first and escapes table cells", () => {
   const report = renderReport(summarize(cucumberJson), { runId: "r1", url: "https://example.test/", features: "f", tags: "", exitCode: 1 });
+  assert.match(report, /^# Application - Execution Report/m);
+  assert.match(report, /\*\*failed\*\* - Then the application displays "Nope"/);
   assert.match(report, /Run \*\*r1\*\*: \*\*FAILED\*\*/);
   assert.ok(report.indexOf("## Failures") < report.indexOf("## Scenarios"));
   assert.match(report, /User sees \\\| pipes/);
@@ -62,14 +73,19 @@ test("renderReport lists failures first and escapes table cells", () => {
 test("renderHtmlReport includes interactive results and escapes untrusted text", () => {
   const report = renderHtmlReport(summarize(cucumberJson), {
     runId: "demo-run",
+    applicationName: "OrangeHRM Demo",
     url: '<script>alert("x")</script>',
     features: "features",
     tags: "",
     exitCode: 1,
   });
-  assert.match(report, /<title>Execution Report · demo-run<\/title>/);
+  assert.match(report, /<title>OrangeHRM Demo · Execution Report<\/title>/);
+  assert.match(report, /<h1>OrangeHRM Demo<\/h1>/);
   assert.match(report, /id="scenario-search"/);
   assert.match(report, /data-status="failed"/);
+  assert.match(report, /the user is authenticated/);
+  assert.match(report, /step-passed/);
+  assert.match(report, /step-failed/);
   assert.match(report, /&lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt;/);
   assert.doesNotMatch(report, /<script>alert\(/);
   assert.match(report, /User sees \| pipes/);
@@ -79,15 +95,18 @@ test("writeExecutionReport writes Markdown and browser reports with existing scr
   const dir = mkdtempSync(join(tmpdir(), "qa-report-"));
   try {
     writeFileSync(join(dir, "cucumber.json"), JSON.stringify(cucumberJson));
-    writeFileSync(join(dir, "run.json"), JSON.stringify({ runId: "demo-run", url: "https://example.test/", features: "f", exitCode: 1 }));
+    writeFileSync(join(dir, "run.json"), JSON.stringify({ runId: "demo-run", applicationName: "Example App", url: "https://example.test/", features: "f", exitCode: 1 }));
     writeFileSync(join(dir, screenshotName("Open PIM", "User sees | pipes")), "");
     const { reportPath, htmlPath } = writeExecutionReport(dir);
     const report = readFileSync(reportPath, "utf8");
     const htmlReport = readFileSync(htmlPath, "utf8");
     assert.match(report, /Run \*\*demo-run\*\*/);
+    assert.match(report, /# Example App - Execution Report/);
     assert.match(report, /!\[User sees \| pipes\]\(failure-open-pim--user-sees-pipes\.png\)/);
     assert.match(htmlReport, /Run demo-run/);
+    assert.match(htmlReport, /<h1>Example App<\/h1>/);
     assert.match(htmlReport, /src="failure-open-pim--user-sees-pipes\.png"/);
+    assert.match(htmlReport, /the user sees the button/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

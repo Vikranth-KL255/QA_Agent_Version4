@@ -176,7 +176,7 @@ cat qa-runs/[timestamp]/EXECUTION_REPORT.md
 **Report Contents:**
 - ✓ Pass/fail summary
 - ✓ Searchable and filterable scenario results
-- ✓ Step counts, status, and duration for each scenario
+- ✓ Scenarios grouped by feature, with status and duration for each test step
 - ✓ Failure details and screenshots
 - ✓ Failure details (if any)
 
@@ -307,7 +307,9 @@ cat qa-runs/[timestamp]/EXECUTION_REPORT.md
 ```
 
 ### Interactive Browser Report:
-Open `qa-runs/[timestamp]/EXECUTION_REPORT.html` in your browser.
+Open `qa-runs/[timestamp]/EXECUTION_REPORT.html` in your browser to see the
+application name, feature-grouped scenarios, and the status and duration of
+each step.
 
 ### Raw Test Results (JSON):
 ```bash

@@ -36,7 +36,9 @@ OrangeHRM demo: `npm run demo:orangehrm:full`.
 
 Each test run creates a browser-ready `EXECUTION_REPORT.html` and a Markdown
 `EXECUTION_REPORT.md` in `qa-runs/<run-id>/`. Open the HTML file in a browser to
-search and filter scenarios, inspect failures, and view screenshot evidence.
+see the configured application name, feature-grouped scenarios, step-by-step
+results and timings, and any failure screenshots. Search and filter the results
+in the browser report.
 
 ### Reuse the framework for a new project
 

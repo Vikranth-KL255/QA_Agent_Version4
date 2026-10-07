@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { writeExecutionReport } from "./execution-report.mjs";
+import { resolveApplicationName, writeExecutionReport } from "./execution-report.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const stepsFile = join(projectRoot, "qa-engine", "gherkin-steps.mjs");
@@ -98,6 +98,7 @@ function main(args) {
   const runDir = join(projectRoot, "qa-runs", runId);
   const runMeta = {
     runId,
+    applicationName: resolveApplicationName(config.url),
     url: config.url,
     features: relative(projectRoot, config.featurePath).replace(/\\/g, "/"),
     tags: config.tags,

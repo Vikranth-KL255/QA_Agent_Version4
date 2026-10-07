@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QA Automation Framework Architecture</title>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      securityLevel: 'strict',
+      themeVariables: {
+        fontFamily: 'Aptos, Segoe UI, sans-serif',
+        fontSize: '19px',
+        lineColor: '#637381',
+        edgeLabelBackground: '#ffffff'
+      }
+    });
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      background: #f2f6f4;
+      color: #17342f;
+      font-family: Aptos, 'Segoe UI', sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: clamp(20px, 5vw, 64px);
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(37, 135, 122, 0.12), transparent 36%),
+        linear-gradient(145deg, #f7faf8, #edf3f1);
+    }
+    main {
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+    header {
+      border-left: 5px solid #25877a;
+      margin: 0 0 28px;
+      padding-left: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1.15;
+      font-weight: 700;
+    }
+    p {
+      margin: 9px 0 0;
+      color: #536660;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+    .diagram-shell {
+      border: 1px solid #d7e2dd;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: clamp(18px, 3vw, 40px);
+      box-shadow: 0 18px 48px rgba(34, 66, 56, 0.09);
+      overflow: hidden;
+    }
+    .mermaid {
+      width: 100%;
+      text-align: center;
+    }
+    .mermaid svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+    }
+    @media (max-width: 640px) {
+      h1 { font-size: 26px; }
+      p { font-size: 15px; }
+      .diagram-shell { margin-right: -12px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>QA Automation Framework</h1>
+      <p>From application discovery to executable tests and CI-ready results.</p>
+    </header>
+    <section class="diagram-shell" aria-label="QA framework architecture diagram">
+      <div class="mermaid">
+flowchart TB
+  APP["Application Under Test<br/>Web UI + user workflows"]
+  CONFIG["1. PROJECT SETUP<br/>qa.config.json<br/>App URL + environment secrets"]
+  DISCOVERY["2. WORKFLOW DISCOVERY<br/>Browser automation + authentication<br/>Page crawl + UI evidence"]
+  DISCOVERY_DATA["Discovery artifacts<br/>discovery.json + workflow report<br/>Screenshots + snapshots"]
+  AUTHORING["3. FEATURE AUTHORING<br/>Discovery-to-Gherkin generator<br/>Scenario + step mapping"]
+  FEATURES["Generated test assets<br/>.feature files + handoff metadata"]
+  ENGINE["4. QA ENGINE<br/>Cucumber scenario runner<br/>Step definitions + locators"]
+  BROWSER["Playwright browser<br/>Actions + assertions"]
+  RESULTS["5. EXECUTION REPORTS<br/>Cucumber JSON + run metadata<br/>Markdown report + failure evidence"]
+  CI["GitHub Actions<br/>Pull request + schedule + manual run"]
+
+  CONFIG --> DISCOVERY --> DISCOVERY_DATA --> AUTHORING --> FEATURES --> ENGINE --> BROWSER --> RESULTS
+  APP --> DISCOVERY
+  APP --> BROWSER
+  CI -. starts jobs .-> DISCOVERY
+  CI -. starts jobs .-> ENGINE
+  RESULTS -. report artifacts .-> CI
+
+    classDef app fill:#fff1e6,stroke:#d97732,color:#4a2a17,stroke-width:2px
+    classDef setup fill:#eaf2ff,stroke:#4776b8,color:#18324f,stroke-width:2px
+    classDef discover fill:#e5f6f2,stroke:#25877a,color:#123d38,stroke-width:2px
+    classDef artifact fill:#f4f7f6,stroke:#84968f,color:#263b35,stroke-width:1.5px
+    classDef generate fill:#edf6e8,stroke:#62923f,color:#2a431e,stroke-width:2px
+    classDef execute fill:#f0edff,stroke:#7161a8,color:#30294d,stroke-width:2px
+    classDef report fill:#fff7dc,stroke:#c39828,color:#4d3b0d,stroke-width:2px
+    classDef ci fill:#f1f3f5,stroke:#697586,color:#263241,stroke-width:2px
+
+    class APP app
+    class CONFIG setup
+    class DISCOVERY discover
+    class DISCOVERY_DATA artifact
+    class AUTHORING generate
+    class FEATURES artifact
+    class ENGINE execute
+    class BROWSER execute
+    class RESULTS report
+    class CI ci
+      </div>
+    </section>
+  </main>
+</body>
+</html>

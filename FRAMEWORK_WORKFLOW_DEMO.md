@@ -8,27 +8,53 @@ This document explains the complete workflow of the QA automation framework usin
 
 ## Framework Architecture
 
+```mermaid
+flowchart TB
+  APP["Application Under Test<br/>Web UI + user workflows"]
+  CONFIG["1. PROJECT SETUP<br/>qa.config.json<br/>App URL + environment secrets"]
+  DISCOVERY["2. WORKFLOW DISCOVERY<br/>Browser automation + authentication<br/>Page crawl + UI evidence"]
+  DISCOVERY_DATA["Discovery artifacts<br/>discovery.json + workflow report<br/>Screenshots + snapshots"]
+  AUTHORING["3. FEATURE AUTHORING<br/>Discovery-to-Gherkin generator<br/>Scenario + step mapping"]
+  FEATURES["Generated test assets<br/>.feature files + handoff metadata"]
+  ENGINE["4. QA ENGINE<br/>Cucumber scenario runner<br/>Step definitions + locators"]
+  BROWSER["Playwright browser<br/>Actions + assertions"]
+  RESULTS["5. EXECUTION REPORTS<br/>Cucumber JSON + run metadata<br/>Markdown report + failure evidence"]
+  CI["GitHub Actions<br/>Pull request + schedule + manual run"]
+
+  CONFIG --> DISCOVERY --> DISCOVERY_DATA --> AUTHORING --> FEATURES --> ENGINE --> BROWSER --> RESULTS
+  APP --> DISCOVERY
+  APP --> BROWSER
+  CI -. starts jobs .-> DISCOVERY
+  CI -. starts jobs .-> ENGINE
+  RESULTS -. report artifacts .-> CI
+
+  classDef app fill:#fff1e6,stroke:#d97732,color:#4a2a17,stroke-width:2px
+  classDef setup fill:#eaf2ff,stroke:#4776b8,color:#18324f,stroke-width:2px
+  classDef discover fill:#e5f6f2,stroke:#25877a,color:#123d38,stroke-width:2px
+  classDef artifact fill:#f4f7f6,stroke:#84968f,color:#263b35,stroke-width:1.5px
+  classDef generate fill:#edf6e8,stroke:#62923f,color:#2a431e,stroke-width:2px
+  classDef execute fill:#f0edff,stroke:#7161a8,color:#30294d,stroke-width:2px
+  classDef report fill:#fff7dc,stroke:#c39828,color:#4d3b0d,stroke-width:2px
+  classDef ci fill:#f1f3f5,stroke:#697586,color:#263241,stroke-width:2px
+
+  class APP app
+  class CONFIG setup
+  class DISCOVERY discover
+  class DISCOVERY_DATA artifact
+  class AUTHORING generate
+  class FEATURES artifact
+  class ENGINE execute
+  class BROWSER execute
+  class RESULTS report
+  class CI ci
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                   STEP 1: DISCOVERY                             │
-│  Crawl website → Identify pages → Map workflows → Generate JSON  │
-└─────────────────────────────────────────────────────────────────┘
-                              ↓
-┌─────────────────────────────────────────────────────────────────┐
-│                   STEP 2: GENERATION                            │
-│  Read JSON → Create Gherkin specs → Generate .feature files     │
-└─────────────────────────────────────────────────────────────────┘
-                              ↓
-┌─────────────────────────────────────────────────────────────────┐
-│                   STEP 3: EXECUTION                             │
-│  Run Cucumber → Execute Playwright actions → Record results     │
-└─────────────────────────────────────────────────────────────────┘
-                              ↓
-┌─────────────────────────────────────────────────────────────────┐
-│                   STEP 4: REPORTING                             │
-│  Parse results → Generate execution report → Save artifacts     │
-└─────────────────────────────────────────────────────────────────┘
-```
+
+### Demo summary
+- Setup Layer: config + app URL + credentials
+- Discovery Layer: crawl workflows and generate discovery data
+- Feature Generation Layer: convert discovery into Gherkin specs
+- Execution Layer: run Playwright/Cucumber tests
+- Reporting Layer: save evidence, screenshots, and execution reports
 
 ---
 

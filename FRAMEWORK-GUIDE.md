@@ -398,12 +398,14 @@ Each run writes a Git-ignored folder `qa-runs/<yyyymmdd-hhmmss>/` containing:
 
 - `run.json` - target, features, tags, workers, start/finish time, exit code
 - `cucumber.json` - raw Cucumber results
+- `EXECUTION_REPORT.html` - browser report with summary metrics, searchable and filterable scenarios, failure details, and screenshots
 - `failure-<feature>--<scenario>.png` - full-page screenshot per failed scenario
-- `EXECUTION_REPORT.md` - pass/fail summary, failures (failed step, error,
+- `EXECUTION_REPORT.md` - text-friendly pass/fail summary, failures (failed step, error,
   screenshot), and a per-scenario table
 
 Step counts in the report are Gherkin steps only; Cucumber's console total
-also counts hooks. To re-render a report for an existing run:
+also counts hooks. Open `EXECUTION_REPORT.html` in a browser for the interactive
+view. To re-render both reports for an existing run:
 `node qa-engine/execution-report.mjs qa-runs/<run-id>`.
 
 The generic steps cover authentication, navigation, selecting controls and

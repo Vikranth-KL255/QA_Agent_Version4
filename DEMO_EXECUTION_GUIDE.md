@@ -43,7 +43,7 @@ npm run demo:orangehrm:full
 - Generates execution report
 - **Total Time:** ~2-3 minutes
 
-**Output:** `qa-runs/<timestamp>/EXECUTION_REPORT.md`
+**Output:** `qa-runs/<timestamp>/EXECUTION_REPORT.html` (browser view) and `EXECUTION_REPORT.md` (text/PR view)
 
 ---
 
@@ -149,6 +149,7 @@ npm run pipeline -- \
 qa-runs/[timestamp]/
 ├── run.json
 ├── cucumber.json
+├── EXECUTION_REPORT.html
 ├── EXECUTION_REPORT.md
 ├── logs/
 └── failure-*.png (if any failures)
@@ -160,22 +161,23 @@ qa-runs/[timestamp]/
 
 ### STEP 4: VIEW REPORT
 
-Open the execution report:
+Open the interactive report in a browser:
+
+```
+qa-runs/[timestamp]/EXECUTION_REPORT.html
+```
+
+For a text version in the terminal:
 
 ```bash
 cat qa-runs/[timestamp]/EXECUTION_REPORT.md
 ```
 
-Or open in your editor:
-```
-qa-runs/[timestamp]/EXECUTION_REPORT.md
-```
-
 **Report Contents:**
 - ✓ Pass/fail summary
-- ✓ Individual scenario results
-- ✓ Execution timeline
-- ✓ Evidence (screenshots)
+- ✓ Searchable and filterable scenario results
+- ✓ Step counts, status, and duration for each scenario
+- ✓ Failure details and screenshots
 - ✓ Failure details (if any)
 
 ---
@@ -304,6 +306,9 @@ npm run pipeline -- --run --headed
 cat qa-runs/[timestamp]/EXECUTION_REPORT.md
 ```
 
+### Interactive Browser Report:
+Open `qa-runs/[timestamp]/EXECUTION_REPORT.html` in your browser.
+
 ### Raw Test Results (JSON):
 ```bash
 cat qa-runs/[timestamp]/cucumber.json
@@ -374,7 +379,8 @@ Running 42 scenarios across 12 feature files...
 
 SUMMARY: 42 passed, 0 failed in 45s
 
-Report saved to: qa-runs/20260930-143526/EXECUTION_REPORT.md
+Browser report: qa-runs/20260930-143526/EXECUTION_REPORT.html
+Markdown report: qa-runs/20260930-143526/EXECUTION_REPORT.md
 ```
 
 ---
@@ -389,7 +395,8 @@ Report saved to: qa-runs/20260930-143526/EXECUTION_REPORT.md
 | **Run tests** | `npm run pipeline -- --url <url> --discovery <path> --features <path> --run` |
 | **Setup config** | `npm run setup` |
 | **Run with browser visible** | `npm run pipeline -- --run --headed` |
-| **View report** | `cat qa-runs/<timestamp>/EXECUTION_REPORT.md` |
+| **View report in browser** | Open `qa-runs/<timestamp>/EXECUTION_REPORT.html` |
+| **View report in terminal** | `cat qa-runs/<timestamp>/EXECUTION_REPORT.md` |
 
 ---
 
@@ -410,14 +417,13 @@ npm run demo:orangehrm:full
 ```
 ✓ PASSED: 42/42 scenarios in 45 seconds
 
-Report: qa-runs/20260930-143526/EXECUTION_REPORT.md
+Browser report: qa-runs/20260930-143526/EXECUTION_REPORT.html
+Markdown report: qa-runs/20260930-143526/EXECUTION_REPORT.md
 ```
 
 ### View Report:
-- Open file in editor
-- See all scenarios with timings
-- Screenshots for any failures
-- Summary statistics
+- Open `EXECUTION_REPORT.html` in a browser for searchable scenario results and failure evidence
+- Use `EXECUTION_REPORT.md` for a text-friendly summary
 
 ---
 

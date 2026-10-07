@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { renderReport, screenshotName, summarize, writeExecutionReport } from "../execution-report.mjs";
+import { renderHtmlReport, renderReport, screenshotName, summarize, writeExecutionReport } from "../execution-report.mjs";
 
 const step = (keyword, name, status, extra = {}) => ({
   keyword,
@@ -59,16 +59,35 @@ test("renderReport lists failures first and escapes table cells", () => {
   assert.match(report, /User sees \\\| pipes/);
 });
 
-test("writeExecutionReport reads run metadata and embeds existing screenshots", () => {
+test("renderHtmlReport includes interactive results and escapes untrusted text", () => {
+  const report = renderHtmlReport(summarize(cucumberJson), {
+    runId: "demo-run",
+    url: '<script>alert("x")</script>',
+    features: "features",
+    tags: "",
+    exitCode: 1,
+  });
+  assert.match(report, /<title>Execution Report · demo-run<\/title>/);
+  assert.match(report, /id="scenario-search"/);
+  assert.match(report, /data-status="failed"/);
+  assert.match(report, /&lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt;/);
+  assert.doesNotMatch(report, /<script>alert\(/);
+  assert.match(report, /User sees \| pipes/);
+});
+
+test("writeExecutionReport writes Markdown and browser reports with existing screenshots", () => {
   const dir = mkdtempSync(join(tmpdir(), "qa-report-"));
   try {
     writeFileSync(join(dir, "cucumber.json"), JSON.stringify(cucumberJson));
     writeFileSync(join(dir, "run.json"), JSON.stringify({ runId: "demo-run", url: "https://example.test/", features: "f", exitCode: 1 }));
     writeFileSync(join(dir, screenshotName("Open PIM", "User sees | pipes")), "");
-    const { reportPath } = writeExecutionReport(dir);
+    const { reportPath, htmlPath } = writeExecutionReport(dir);
     const report = readFileSync(reportPath, "utf8");
+    const htmlReport = readFileSync(htmlPath, "utf8");
     assert.match(report, /Run \*\*demo-run\*\*/);
     assert.match(report, /!\[User sees \| pipes\]\(failure-open-pim--user-sees-pipes\.png\)/);
+    assert.match(htmlReport, /Run demo-run/);
+    assert.match(htmlReport, /src="failure-open-pim--user-sees-pipes\.png"/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

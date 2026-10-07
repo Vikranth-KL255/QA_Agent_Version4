@@ -140,8 +140,9 @@ function main(args) {
       JSON.stringify({ ...runMeta, finishedAt: new Date().toISOString(), exitCode: process.exitCode }, null, 2)
     );
     try {
-      const { reportPath } = writeExecutionReport(runDir);
-      console.log(`\nExecution report: ${relative(projectRoot, reportPath)}`);
+      const { htmlPath, reportPath } = writeExecutionReport(runDir);
+      console.log(`\nBrowser report: ${relative(projectRoot, htmlPath)}`);
+      console.log(`Markdown report: ${relative(projectRoot, reportPath)}`);
     } catch (error) {
       console.error(`Unable to write the execution report: ${error.message}`);
     }

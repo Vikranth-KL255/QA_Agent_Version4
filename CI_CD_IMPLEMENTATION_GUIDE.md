@@ -11,7 +11,7 @@ The framework includes a **fully automated GitHub Actions CI/CD pipeline** that:
 - ✅ Runs on a daily schedule (2 AM UTC)
 - ✅ Can be triggered manually from GitHub UI
 - ✅ Automatically posts results to PR comments
-- ✅ Saves execution reports locally
+- ✅ Saves browser-ready HTML and Markdown execution reports as workflow artifacts
 
 **No manual test execution needed** — push code → tests run automatically → results appear on PR.
 
@@ -53,7 +53,7 @@ Run Reporting (generate report)
             ↓
 Post results to PR comment
             ↓
-Upload execution report as artifact
+Upload HTML and Markdown reports as artifacts
             ↓
 ✅ Done
 ```
@@ -131,7 +131,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: qa-execution-report
-          path: qa-runs/*/EXECUTION_REPORT.md
+          path: |
+            qa-runs/*/EXECUTION_REPORT.html
+            qa-runs/*/EXECUTION_REPORT.md
           retention-days: 30
 
       - name: Post results to PR
@@ -398,7 +400,7 @@ Every day at 2 AM UTC:
 │    └─ Record pass/fail for each                 │
 │                                                 │
 │ 5. REPORTING (instant)                          │
-│    ├─ Generate EXECUTION_REPORT.md              │
+│    ├─ Generate HTML + Markdown execution reports│
 │    ├─ Create cucumber.json                      │
 │    └─ Upload as artifact                        │
 │                                                 │
@@ -618,12 +620,13 @@ on:
 3. Click workflow run
 4. Scroll to "Artifacts" section
 5. Download "qa-execution-report"
-6. Open EXECUTION_REPORT.md
+6. Open EXECUTION_REPORT.html in a browser, or EXECUTION_REPORT.md for text
 ```
 
 ### 3. Artifact Contents
 ```
 qa-execution-report/
+├── EXECUTION_REPORT.html
 ├── EXECUTION_REPORT.md
 ├── cucumber.json
 ├── run.json

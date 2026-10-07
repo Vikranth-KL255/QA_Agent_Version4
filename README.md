@@ -14,7 +14,7 @@ controls.
 - `.github/workflows/` - GitHub Actions CI/CD automation
 - `workflow-discovery-runs/<run>/` - discovery output (`discovery.json`, report, evidence)
 - `feature_specs/<run>/` - generated `.feature` files and `handoff.json`
-- `qa-runs/` - local sessions, logs, and per-run folders with `EXECUTION_REPORT.md` and failure screenshots (Git-ignored)
+- `qa-runs/` - local sessions, logs, and per-run folders with `EXECUTION_REPORT.html`, `EXECUTION_REPORT.md`, and failure screenshots (Git-ignored)
 
 ## Quick start (manual)
 
@@ -33,6 +33,10 @@ npm run pipeline -- --url <login-or-entry-url> `
 ```
 
 OrangeHRM demo: `npm run demo:orangehrm:full`.
+
+Each test run creates a browser-ready `EXECUTION_REPORT.html` and a Markdown
+`EXECUTION_REPORT.md` in `qa-runs/<run-id>/`. Open the HTML file in a browser to
+search and filter scenarios, inspect failures, and view screenshot evidence.
 
 ### Reuse the framework for a new project
 

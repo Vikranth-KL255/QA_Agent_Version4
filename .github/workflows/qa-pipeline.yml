@@ -77,6 +77,7 @@ jobs:
           path: |
             workflow-discovery-runs/${{ env.RUN_ID }}/
             feature_specs/${{ env.RUN_ID }}/
+            qa-runs/*/EXECUTION_REPORT.html
             qa-runs/*/EXECUTION_REPORT.md
 
       - name: Comment on PR

@@ -18,7 +18,7 @@ flowchart TB
   FEATURES["Generated test assets<br/>.feature files + handoff metadata"]
   ENGINE["4. QA ENGINE<br/>Cucumber scenario runner<br/>Step definitions + locators"]
   BROWSER["Playwright browser<br/>Actions + assertions"]
-  RESULTS["5. EXECUTION REPORTS<br/>Cucumber JSON + run metadata<br/>Markdown report + failure evidence"]
+  RESULTS["5. EXECUTION REPORTS<br/>Cucumber JSON + run metadata<br/>HTML + Markdown reports + evidence"]
   CI["GitHub Actions<br/>Pull request + schedule + manual run"]
 
   CONFIG --> DISCOVERY --> DISCOVERY_DATA --> AUTHORING --> FEATURES --> ENGINE --> BROWSER --> RESULTS
@@ -310,15 +310,15 @@ SUMMARY: 42 passed, 0 failed in 45s
 
 After all tests run, Cucumber generates a JSON report. The framework parses this and creates a human-readable execution report with:
 - Pass/fail summary
-- Test details with screenshots
-- Failure evidence
-- Timeline
+- Searchable and filterable scenario results
+- Step status, duration, and failure details
+- Screenshot evidence for failed scenarios
 
 ### Command:
 ```bash
 # Automatic (happens during --run)
-# Or manual:
-node qa-engine/execution-report.mjs
+# Or regenerate both reports for an existing run:
+node qa-engine/execution-report.mjs qa-runs/<run-id>
 ```
 
 ### Generated Report Structure:
@@ -327,7 +327,8 @@ node qa-engine/execution-report.mjs
 qa-runs/20260930-143526/
 ├── run.json                    (Execution metadata)
 ├── cucumber.json               (Cucumber raw results)
-├── EXECUTION_REPORT.md         (Human-readable report)
+├── EXECUTION_REPORT.html       (Interactive browser report)
+├── EXECUTION_REPORT.md         (Text-friendly report)
 ├── failure-001-screenshot.png  (Failed test evidence)
 └── logs/
     └── debug.log              (Detailed logs)
@@ -437,7 +438,7 @@ DAY 1: EXECUTION (1 minute)
 └─ Output: qa-runs/20260930-143526/
 
 DAY 1: REPORTING (instant)
-├─ Framework generates: EXECUTION_REPORT.md
+├─ Framework generates: EXECUTION_REPORT.html + EXECUTION_REPORT.md
 ├─ Contents:
 │  ├─ Pass rate: 100%
 │  ├─ All 42 scenarios passed
@@ -464,9 +465,9 @@ DAY 1: REPORTING (instant)
 
 ### 3. **Execution Report** (From Execution)
 - **What:** Results of test execution
-- **Format:** Markdown with summary table
-- **Contents:** Pass/fail, timings, evidence
-- **Location:** qa-runs/20260930-143526/EXECUTION_REPORT.md
+- **Formats:** Interactive HTML for browser viewing; Markdown for terminal and PR comments
+- **Contents:** Pass/fail, timings, searchable scenarios, failure details, and screenshot evidence
+- **Location:** qa-runs/20260930-143526/EXECUTION_REPORT.html and `EXECUTION_REPORT.md`
 
 ### 4. **Cucumber JSON** (Raw data)
 - **What:** Machine-readable test results
@@ -625,7 +626,7 @@ Based on discovery, framework auto-tests:
 3. **Discover**: `npm run discover -- --url <app-url> --run-id my-app`
 4. **Generate**: `npm run gherkin:generate`
 5. **Execute**: `npm run pipeline -- --run --parallel 4`
-6. **View Report**: Open `qa-runs/<timestamp>/EXECUTION_REPORT.md`
+6. **View Report**: Open `qa-runs/<timestamp>/EXECUTION_REPORT.html` in a browser; use `.md` for the text version
 7. **Automate**: Push to GitHub → Tests run automatically on PR
 
 ---

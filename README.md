@@ -12,6 +12,7 @@ controls.
 - `qa-engine/` - Gherkin runner, step definitions, login helper, pipeline, record/replay
 - `project-config/` - per-project configuration, customization hooks, example configs
 - `.github/workflows/` - GitHub Actions CI/CD automation
+- `.github/skills/taste/SKILL.md` - Copilot design guidance for user-facing UI and HTML reports
 - `workflow-discovery-runs/<run>/` - discovery output (`discovery.json`, report, evidence)
 - `feature_specs/<run>/` - generated `.feature` files and `handoff.json`
 - `qa-runs/` - local sessions, logs, and per-run folders with `EXECUTION_REPORT.html`, `EXECUTION_REPORT.md`, and failure screenshots (Git-ignored)
@@ -36,9 +37,12 @@ OrangeHRM demo: `npm run demo:orangehrm:full`.
 
 Each test run creates a browser-ready `EXECUTION_REPORT.html` and a Markdown
 `EXECUTION_REPORT.md` in `qa-runs/<run-id>/`. Open the HTML file in a browser to
-see the configured application name, feature-grouped scenarios, step-by-step
-results and timings, and any failure screenshots. Search and filter the results
-in the browser report.
+see the configured application name, run outcome, execution timing, feature
+coverage, scenario and step results, and failure screenshots. The browser
+report supports search, status/feature/tag filters, sorting, page-size
+selection, failure-first review, expandable scenario details, and pagination.
+Use **Print complete report** to include all scenarios, not only the current
+page.
 
 ### Reuse the framework for a new project
 
@@ -51,6 +55,7 @@ npm run setup
 ```
 
 `npm run reset` removes generated discovery results, feature specs, local run folders, and local app-specific files while keeping the reusable QA framework code intact.
+Repository-level agent skills under `.github/skills/` are not reset.
 
 ## Quick start (with CI/CD automation)
 

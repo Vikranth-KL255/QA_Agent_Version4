@@ -210,7 +210,7 @@ Use this when you want to keep the same framework but remove old application dat
 npm run reset
 ```
 
-This clears generated discovery folders, feature specs, QA run folders, and local app-specific files while leaving the reusable framework code in place.
+This clears generated discovery folders, feature specs, QA run folders, and local app-specific files while leaving the reusable framework code in place. Repository-level Copilot skills under `.github/skills/`, including the Taste UI design guidance, are preserved.
 
 ### Option 1: Interactive Setup
 
@@ -444,4 +444,3 @@ Markdown report: qa-runs/20260930-143526/EXECUTION_REPORT.md
 - **Documentation:** See FRAMEWORK-GUIDE.md
 - **Issues:** Check git repo issues
 - **Config Help:** See project-config/README.md
-

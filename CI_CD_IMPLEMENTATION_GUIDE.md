@@ -29,7 +29,7 @@ npm run reset
 npm run setup
 ```
 
-`npm run reset` removes project-specific outputs such as discovery runs, generated feature files, QA execution folders, and local app secret files. This keeps the same reusable QA framework available for the next project without carrying over old app data.
+`npm run reset` removes project-specific outputs such as discovery runs, generated feature files, QA execution folders, and local app secret files. It preserves reusable repository-level Copilot skills under `.github/skills/`, including the Taste guidance for user-facing UI and HTML reports. This keeps the same reusable QA framework available for the next project without carrying over old app data.
 
 ---
 
@@ -785,4 +785,3 @@ gh workflow run qa-pipeline.yml -r main
 | **Cost** | Free (GitHub Actions free tier) |
 
 **With this CI/CD setup, your tests run automatically. No manual intervention needed!** 🚀
-

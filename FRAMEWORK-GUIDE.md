@@ -73,6 +73,19 @@ npm test
 It also checks that every step phrase the generator can write has a matching
 step definition in `qa-engine/gherkin-steps.mjs`.
 
+## Copilot UI design skill
+
+The repository includes Taste design guidance at
+[`.github/skills/taste/SKILL.md`](.github/skills/taste/SKILL.md). Copilot can
+use it when creating or revising user-facing interfaces, including the HTML
+execution reports. It does not change QA discovery, test execution, or
+report-generation behavior by itself.
+
+The execution report presents run timing, feature coverage, scenario and step
+results, and failure evidence. Its browser view supports search, status/feature/
+tag filters, sorting, page-size selection, and pagination for large suites.
+Use **Print complete report** to print every scenario.
+
 ## Switching to a new project
 
 If you are reusing the same framework for another app, you do not need to
@@ -88,7 +101,7 @@ npm run setup
 `npm run reset` removes the generated discovery data, generated feature specs,
 local run folders, and local project-specific files such as `.env.local` and
 `project-config/qa.config.local.json` while leaving the reusable QA engine
-intact.
+intact. It does not remove repository-level skills under `.github/skills/`.
 
 ## Configure an application
 

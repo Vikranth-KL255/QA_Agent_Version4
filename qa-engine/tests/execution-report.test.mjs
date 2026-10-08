@@ -82,20 +82,72 @@ test("renderHtmlReport includes interactive results and escapes untrusted text",
   assert.match(report, /<title>OrangeHRM Demo · Execution Report<\/title>/);
   assert.match(report, /<h1>OrangeHRM Demo<\/h1>/);
   assert.match(report, /id="scenario-search"/);
-  assert.match(report, /data-status="failed"/);
+  assert.match(report, /id="report-data" type="application\/json"/);
+  assert.match(report, /scenario\.stepResults\.flatMap/);
+  assert.match(report, /data-page="next"/);
+  assert.match(report, /id="feature-filter"/);
+  assert.match(report, /id="tag-filter"/);
+  assert.match(report, /id="print-report"/);
   assert.match(report, /the user is authenticated/);
-  assert.match(report, /step-passed/);
-  assert.match(report, /step-failed/);
+  assert.match(report, /class="step-row step-' \+ stepStatus/);
+  assert.match(report, /stepStatus = \['passed', 'failed'\]/);
+  assert.match(report, /--report-ink: #173b32/);
+  assert.match(report, /font-family: Georgia, "Times New Roman", serif/);
+  assert.match(report, /border-radius: 18px/);
   assert.match(report, /&lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt;/);
   assert.doesNotMatch(report, /<script>alert\(/);
   assert.match(report, /User sees \| pipes/);
+});
+
+test("renderHtmlReport embeds full results but renders only a paginated slice", () => {
+  const scenarios = Array.from({ length: 125 }, (_, index) => ({
+    feature: `Feature ${Math.floor(index / 5)}`,
+    name: `Scenario ${index}`,
+    tags: index % 2 ? ["@smoke"] : ["@regression"],
+    status: index % 10 === 0 ? "failed" : "passed",
+    steps: 1,
+    stepResults: [{ keyword: "Then", text: `result ${index}`, status: "passed", durationNs: 1e9, error: "" }],
+    stepsPassed: 1,
+    durationNs: index * 1e9,
+    failedStep: index % 10 === 0 ? "Then expected result" : "",
+    error: "",
+    screenshot: `failure-${index}.png`,
+  }));
+  const report = renderHtmlReport({
+    scenarios,
+    totals: { scenarios: 125, passed: 112, failed: 13, other: 0, steps: 125, stepsPassed: 125, durationNs: 1e9 },
+  }, {
+    runId: "large-run",
+    applicationName: "Example",
+    url: "https://example.test/",
+    features: "features",
+    tags: "",
+    exitCode: 1,
+    elapsedNs: 10e9,
+  });
+
+  assert.match(report, /Scenario 124/);
+  assert.match(report, /indicator\.textContent = 'Page ' \+ currentPage/);
+  assert.match(report, /visibleScenarios\.slice\(start, start \+ size\)/);
+  assert.match(report, /printAll \? Math\.max\(1, scenarios\.length\)/);
+  assert.doesNotMatch(report, /<strong>Scenario 124<\/strong>/);
+  assert.match(report, /Elapsed run time/);
+  assert.match(report, /Print complete report/);
 });
 
 test("writeExecutionReport writes Markdown and browser reports with existing screenshots", () => {
   const dir = mkdtempSync(join(tmpdir(), "qa-report-"));
   try {
     writeFileSync(join(dir, "cucumber.json"), JSON.stringify(cucumberJson));
-    writeFileSync(join(dir, "run.json"), JSON.stringify({ runId: "demo-run", applicationName: "Example App", url: "https://example.test/", features: "f", exitCode: 1 }));
+    writeFileSync(join(dir, "run.json"), JSON.stringify({
+      runId: "demo-run",
+      applicationName: "Example App",
+      url: "https://example.test/",
+      features: "f",
+      exitCode: 1,
+      startedAt: "2026-01-01T00:00:00.000Z",
+      finishedAt: "2026-01-01T00:00:05.000Z",
+    }));
     writeFileSync(join(dir, screenshotName("Open PIM", "User sees | pipes")), "");
     const { reportPath, htmlPath } = writeExecutionReport(dir);
     const report = readFileSync(reportPath, "utf8");
@@ -103,9 +155,12 @@ test("writeExecutionReport writes Markdown and browser reports with existing scr
     assert.match(report, /Run \*\*demo-run\*\*/);
     assert.match(report, /# Example App - Execution Report/);
     assert.match(report, /!\[User sees \| pipes\]\(failure-open-pim--user-sees-pipes\.png\)/);
+    assert.match(report, /Elapsed run time: 5\.0s/);
     assert.match(htmlReport, /Run demo-run/);
     assert.match(htmlReport, /<h1>Example App<\/h1>/);
-    assert.match(htmlReport, /src="failure-open-pim--user-sees-pipes\.png"/);
+    assert.match(htmlReport, /"hasScreenshot":true/);
+    assert.match(htmlReport, /failure-open-pim--user-sees-pipes\.png/);
+    assert.match(htmlReport, /<dt>Elapsed run time<\/dt><dd>5\.0s<\/dd>/);
     assert.match(htmlReport, /the user sees the button/);
   } finally {
     rmSync(dir, { recursive: true, force: true });

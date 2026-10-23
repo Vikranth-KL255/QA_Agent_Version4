@@ -1,0 +1,35 @@
+{
+  "qa": {
+    "name": "qa",
+    "baseUrl": "https://qa.example.invalid",
+    "credentials": {
+      "usernameEnv": "QA_ADMIN_USERNAME",
+      "passwordEnv": "QA_ADMIN_PASSWORD"
+    },
+    "browser": {
+      "headless": true
+    }
+  },
+  "staging": {
+    "name": "staging",
+    "baseUrl": "https://staging.example.invalid",
+    "credentials": {
+      "usernameEnv": "STAGING_ADMIN_USERNAME",
+      "passwordEnv": "STAGING_ADMIN_PASSWORD"
+    },
+    "browser": {
+      "headless": true
+    }
+  },
+  "production": {
+    "name": "production",
+    "baseUrl": "https://production.example.invalid",
+    "credentials": {
+      "usernameEnv": "PROD_ADMIN_USERNAME",
+      "passwordEnv": "PROD_ADMIN_PASSWORD"
+    },
+    "browser": {
+      "headless": true
+    }
+  }
+}

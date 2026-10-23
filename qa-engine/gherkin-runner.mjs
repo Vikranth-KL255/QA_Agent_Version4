@@ -9,6 +9,7 @@ import {
   DEFAULT_ENVIRONMENT,
   resolveEnvironment,
   resolveEnvironmentCredentials,
+  sanitizeReportUrl,
   validateEnvironmentName,
 } from "./environment-config.mjs";
 
@@ -88,6 +89,7 @@ function parseArgs(args) {
   return {
     url: parsedUrl.toString(),
     environmentName,
+    credentialSources: environment.credentials,
     headless: headed ? false : environment.browser?.headless ?? true,
     featurePath: resolvedFeaturePath,
     storageState: resolvedStorageState,
@@ -123,7 +125,13 @@ function main(args) {
   const runMeta = {
     runId,
     applicationName: resolveApplicationName(config.url),
-    url: config.url,
+    url: sanitizeReportUrl(config.url),
+    environmentName: config.environmentName,
+    baseUrl: sanitizeReportUrl(config.url),
+    credentialSources: {
+      usernameEnv: config.credentialSources.usernameEnv,
+      passwordEnv: config.credentialSources.passwordEnv,
+    },
     features: relative(projectRoot, config.featurePath).replace(/\\/g, "/"),
     tags: config.tags,
     parallel: config.parallel,

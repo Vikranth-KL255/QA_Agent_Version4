@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test",
+    "test": "node qa-engine/environment-smoke.mjs",
+    "test:unit": "node --test",
     "qa": "node qa-engine/cli.mjs",
     "record": "node qa-engine/cli.mjs record",
     "replay": "node qa-engine/cli.mjs replay",

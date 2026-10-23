@@ -109,6 +109,15 @@ export function resolveEnvironment(name = DEFAULT_ENVIRONMENT, configPath = DEFA
   return { ...environments[selectedName] };
 }
 
+export function sanitizeReportUrl(value) {
+  const sanitized = new URL(value);
+  sanitized.username = "";
+  sanitized.password = "";
+  sanitized.search = "";
+  sanitized.hash = "";
+  return sanitized.toString();
+}
+
 export function resolveEnvironmentCredentials(environment, environmentVariables = process.env) {
   if (!environment || typeof environment !== "object") {
     throw new Error("An environment configuration is required to resolve credentials.");

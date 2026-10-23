@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { sanitizeReportUrl } from "./environment-config.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -115,7 +116,16 @@ const escapeHtml = (text) =>
     "'": "&#39;",
   })[character]);
 
-export function renderReport(summary, { applicationName, runId, url, features, tags, exitCode, runDir, elapsedNs }) {
+function safeReportUrl(url) {
+  if (!url || url === "(not recorded)") return "(not recorded)";
+  return sanitizeReportUrl(url);
+}
+
+function formatCredentialSources(credentialSources) {
+  return [credentialSources?.usernameEnv, credentialSources?.passwordEnv].filter(Boolean).join(", ") || "(not recorded)";
+}
+
+export function renderReport(summary, { applicationName, runId, url, environmentName, baseUrl, credentialSources, features, tags, exitCode, runDir, elapsedNs }) {
   const { totals, scenarios } = summary;
   const result = totals.failed || totals.other || exitCode ? "FAILED" : "PASSED";
   const lines = [
@@ -123,6 +133,9 @@ export function renderReport(summary, { applicationName, runId, url, features, t
     "",
     `Run **${runId}**: **${result}**`,
     "",
+    `- Environment: ${environmentName || "(not recorded)"}`,
+    `- Base URL: ${baseUrl || url || "(not recorded)"}`,
+    `- Credential sources: ${formatCredentialSources(credentialSources)}`,
     `- Target: ${url}`,
     `- Features: ${features}`,
     `- Tags: ${tags || "(all scenarios)"}`,
@@ -169,7 +182,7 @@ export function renderReport(summary, { applicationName, runId, url, features, t
   return lines.join("\n");
 }
 
-export function renderHtmlReport(summary, { applicationName, runId, url, features, tags, exitCode, runDir, finishedAt, elapsedNs }) {
+export function renderHtmlReport(summary, { applicationName, runId, url, environmentName, baseUrl, credentialSources, features, tags, exitCode, runDir, finishedAt, elapsedNs }) {
   const { totals, scenarios } = summary;
   const result = totals.failed || totals.other || exitCode ? "FAILED" : "PASSED";
   const passRate = totals.scenarios ? Math.round((totals.passed / totals.scenarios) * 100) : 0;
@@ -584,6 +597,9 @@ export function renderHtmlReport(summary, { applicationName, runId, url, feature
       <span class="verdict verdict-${result.toLowerCase()}">${result}</span>
     </header>
     <dl class="meta">
+      <div><dt>Environment</dt><dd>${escapeHtml(environmentName || "Not recorded")}</dd></div>
+      <div><dt>Base URL</dt><dd>${escapeHtml(baseUrl || url || "Not recorded")}</dd></div>
+      <div><dt>Credential sources</dt><dd>${escapeHtml(formatCredentialSources(credentialSources))}</dd></div>
       <div><dt>Application URL</dt><dd>${escapeHtml(url)}</dd></div>
       <div><dt>Feature source</dt><dd>${escapeHtml(features)}</dd></div>
       <div><dt>Tag filter</dt><dd>${escapeHtml(tags || "All scenarios")}</dd></div>
@@ -814,10 +830,15 @@ export function writeExecutionReport(runDir) {
   const elapsedNs = Number.isFinite(startedAt) && Number.isFinite(finishedAt)
     ? Math.max(0, finishedAt - startedAt) * 1e6
     : undefined;
+  const safeUrl = safeReportUrl(meta.url);
+  const safeBaseUrl = safeReportUrl(meta.baseUrl || meta.url);
   const reportOptions = {
-    applicationName: meta.applicationName || resolveApplicationName(meta.url || ""),
+    applicationName: meta.applicationName || resolveApplicationName(safeUrl),
     runId: meta.runId || runDir.split(/[\\/]/).pop(),
-    url: meta.url || "(not recorded)",
+    url: safeUrl,
+    environmentName: meta.environmentName || "",
+    baseUrl: safeBaseUrl,
+    credentialSources: meta.credentialSources || {},
     features: meta.features || "(not recorded)",
     tags: meta.tags || "",
     exitCode: meta.exitCode || 0,

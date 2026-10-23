@@ -7,6 +7,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
+import {
+  DEFAULT_ENVIRONMENT,
+  resolveEnvironment,
+  resolveEnvironmentCredentials,
+} from "./environment-config.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 dotenv.config({ path: resolve(projectRoot, ".env.local"), quiet: true });
@@ -29,19 +34,18 @@ export function readLocalConfig(configPath = "qa.config.local.json") {
 }
 
 /**
- * Resolve credentials from environment variables and the local configuration.
- * The password is only ever read from the environment variable named by passwordEnv.
- * @param {object} [config]
+ * Resolve the selected environment's credentials only from process environment variables.
+ * @param {string | object} [environmentName]
+ * @param {string} [configPath]
  */
-export function resolveCredentials(config = readLocalConfig()) {
-  const authentication = config.authentication || {};
-  const usernameEnv = authentication.usernameEnv || "QA_USERNAME";
-  const passwordEnv = authentication.passwordEnv || "QA_PASSWORD";
+export function resolveCredentials(environmentName = process.env.QA_ENV || DEFAULT_ENVIRONMENT, configPath) {
+  const environment = typeof environmentName === "object"
+    ? environmentName
+    : resolveEnvironment(environmentName, configPath);
   return {
-    username: process.env[usernameEnv] || authentication.username || "",
-    password: process.env[passwordEnv] || "",
-    usernameEnv,
-    passwordEnv,
+    ...resolveEnvironmentCredentials(environment),
+    environmentName: environment.name,
+    baseUrl: environment.baseUrl,
   };
 }
 

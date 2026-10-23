@@ -5,9 +5,10 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { findLoginForm, readLocalConfig, resolveCredentials, submitNativeLogin } from "../../qa-engine/login.mjs";
+import { findLoginForm, resolveCredentials, submitNativeLogin } from "../../qa-engine/login.mjs";
 import { buttonCandidates, controlCandidates, fieldCandidates, firstVisible, normalizeName, textCandidates, visibleCount } from "../../qa-engine/locators.mjs";
 import { buildLocator } from "./locator-utils.mjs";
+import { DEFAULT_ENVIRONMENT, resolveEnvironment, validateEnvironmentName } from "../../qa-engine/environment-config.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -25,9 +26,11 @@ function usage() {
   console.log(`Discover safe, reachable UI workflows and capture evidence
 
 Usage:
-  npm run discover -- --url <application-url> [options]
+  npm run discover -- [--env <name>] [--url <application-url>] [options]
 
 Options:
+  --env <name>            qa, staging, or production (default: qa)
+  --url <url>             Override the selected environment's baseUrl
   --run-id <id>            Output folder name (default: workflow-discovery-<timestamp>)
   --max-pages <n>          Maximum same-origin pages to inspect (default: 20)
   --headed                 Show the browser during discovery
@@ -35,8 +38,8 @@ Options:
   --probe-invalid-login    Also submit one invalid password to capture the rejection message
                            (off by default because repeated failures can lock accounts)
 
-The URL defaults to application.url in qa.config.local.json. Credentials come from
-QA_USERNAME/QA_PASSWORD (or the variables named in qa.config.local.json).
+The URL defaults to the selected environment's baseUrl. Credentials are loaded
+only from that environment's referenced environment variables.
 `);
 }
 
@@ -55,22 +58,32 @@ function slug(value) {
 
 function parseArgs(args) {
   if (args.includes("--help")) return null;
-  const rawUrl = valueAfter(args, "--url") || readLocalConfig().application?.url;
-  if (!rawUrl) {
-    if (!args.length) return null;
-    throw new Error("--url is required when qa.config.local.json has no application.url.");
+  const environmentIndex = args.indexOf("--env");
+  const environmentArgument = environmentIndex === -1 ? DEFAULT_ENVIRONMENT : args[environmentIndex + 1];
+  if (!environmentArgument) throw new Error("--env requires a value: qa, staging, or production.");
+  const environmentName = validateEnvironmentName(environmentArgument);
+  const environment = resolveEnvironment(environmentName);
+  const rawUrl = valueAfter(args, "--url") || environment.baseUrl;
+  let url;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    throw new Error("The selected environment baseUrl or --url override must be a valid HTTP or HTTPS URL.");
   }
-  const url = new URL(rawUrl);
-  if (!["http:", "https:"].includes(url.protocol)) throw new Error("The target URL must use http or https.");
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+    throw new Error("The target URL must use http or https and must not contain embedded credentials.");
+  }
   const maxPages = Number(valueAfter(args, "--max-pages") || 20);
   if (!Number.isInteger(maxPages) || maxPages < 1 || maxPages > 100) throw new Error("--max-pages must be an integer from 1 to 100.");
   const runId = valueAfter(args, "--run-id") || `workflow-discovery-${new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}`;
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(runId)) throw new Error("--run-id contains invalid characters.");
   return {
     url: url.toString(),
+    environmentName,
     runId,
     maxPages,
     headed: args.includes("--headed"),
+    headless: args.includes("--headed") ? false : environment.browser?.headless ?? true,
     login: !args.includes("--no-login"),
     probeInvalidLogin: args.includes("--probe-invalid-login"),
   };
@@ -493,6 +506,9 @@ async function discoverLogin(page, recorder, options, credentials, entryInfo) {
 }
 
 async function discover(options) {
+  const credentials = options.login
+    ? resolveCredentials(options.environmentName)
+    : { username: "", password: "", usernameEnv: "", passwordEnv: "" };
   const runDir = join(projectRoot, "workflow-discovery-runs", options.runId);
   if (existsSync(runDir)) throw new Error(`Run directory already exists: ${runDir}`);
   mkdirSync(join(runDir, "screenshots"), { recursive: true });
@@ -501,9 +517,8 @@ async function discover(options) {
   const doc = createDoc(options);
   const recorder = new DiscoveryRecorder(doc, runDir);
   const origin = new URL(options.url).origin;
-  const credentials = resolveCredentials();
 
-  const browser = await chromium.launch({ headless: !options.headed });
+  const browser = await chromium.launch({ headless: options.headless });
   const context = await browser.newContext({ viewport: doc.run.viewport });
   const page = await context.newPage();
   page.setDefaultNavigationTimeout(30000);
@@ -911,7 +926,10 @@ function buildScenarios(doc, recorder, pageInfos, login, authenticated) {
 try {
   const options = parseArgs(process.argv.slice(2));
   if (!options) usage();
-  else await discover(options);
+  else {
+    console.log(`Environment: ${options.environmentName}`);
+    await discover(options);
+  }
 } catch (error) {
   console.error(`Discovery error: ${error.message}`);
   process.exitCode = 1;

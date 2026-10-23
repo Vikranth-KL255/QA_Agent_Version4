@@ -5,6 +5,12 @@ import { dirname, join, relative, resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { resolveApplicationName, writeExecutionReport } from "./execution-report.mjs";
+import {
+  DEFAULT_ENVIRONMENT,
+  resolveEnvironment,
+  resolveEnvironmentCredentials,
+  validateEnvironmentName,
+} from "./environment-config.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const stepsFile = join(projectRoot, "qa-engine", "gherkin-steps.mjs");
@@ -14,9 +20,11 @@ function usage() {
   console.log(`Run Gherkin features with Playwright
 
 Usage:
-  npm run gherkin -- --url <application-url> <feature-or-directory> [options]
+  npm run gherkin -- [--env <name>] [--url <application-url>] <feature-or-directory> [options]
 
 Options:
+  --env <name>            qa, staging, or production (default: qa)
+  --url <url>             Override the selected environment baseUrl
   --storage-state <file>  Use an approved Playwright storage state for auth
   --headed                Show the browser while running
   --tags <expression>     Cucumber tag expression (default: "not @manual and not @wip")
@@ -29,6 +37,7 @@ const DEFAULT_TAGS = "not @manual and not @wip";
 
 function parseArgs(args) {
   let url;
+  let environmentName = DEFAULT_ENVIRONMENT;
   let featurePath;
   let storageState;
   let headed = false;
@@ -38,6 +47,10 @@ function parseArgs(args) {
   for (let index = 0; index < args.length; index += 1) {
     const value = args[index];
     if (value === "--url") url = args[++index];
+    else if (value === "--env") {
+      environmentName = args[++index];
+      if (!environmentName) throw new Error("--env requires a value: qa, staging, or production.");
+    }
     else if (value === "--parallel") parallel = Number(args[++index]);
     else if (value === "--storage-state") storageState = args[++index];
     else if (value === "--headed") headed = true;
@@ -47,11 +60,19 @@ function parseArgs(args) {
     else throw new Error(`Unknown option or extra path: ${value}`);
   }
 
-  if (!url) throw new Error("--url is required.");
-  const parsedUrl = new URL(url);
-  if (!["http:", "https:"].includes(parsedUrl.protocol)) {
-    throw new Error("The target URL must use http or https.");
+  environmentName = validateEnvironmentName(environmentName);
+  const environment = resolveEnvironment(environmentName);
+  const targetUrl = url || environment.baseUrl;
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(targetUrl);
+  } catch {
+    throw new Error("The selected environment baseUrl or --url override must be a valid HTTP or HTTPS URL.");
   }
+  if (!["http:", "https:"].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password) {
+    throw new Error("The target URL must use http or https and must not contain embedded credentials.");
+  }
+  resolveEnvironmentCredentials(environment);
   if (!featurePath) throw new Error("A .feature file or feature directory is required.");
   if (!Number.isInteger(parallel) || parallel < 1 || parallel > 16) throw new Error("--parallel must be an integer from 1 to 16.");
 
@@ -66,6 +87,8 @@ function parseArgs(args) {
 
   return {
     url: parsedUrl.toString(),
+    environmentName,
+    headless: headed ? false : environment.browser?.headless ?? true,
     featurePath: resolvedFeaturePath,
     storageState: resolvedStorageState,
     headed,
@@ -81,6 +104,7 @@ function main(args) {
   }
 
   const config = parseArgs(args);
+  console.log(`Environment: ${config.environmentName}`);
   // Runs started in the same second (for example concurrent pipelines) get a numeric suffix;
   // a non-recursive mkdir fails atomically when another run already claimed the name.
   const baseRunId = new Date().toISOString().replace(/[-:]/g, "").replace(/\..+/, "").replace("T", "-");
@@ -123,8 +147,9 @@ function main(args) {
       env: {
         ...process.env,
         QA_BASE_URL: config.url,
+        QA_ENV: config.environmentName,
         QA_STORAGE_STATE: config.storageState,
-        QA_HEADED: config.headed ? "true" : "false",
+        QA_HEADED: config.headless ? "false" : "true",
         QA_RUN_DIR: runDir,
       },
     }

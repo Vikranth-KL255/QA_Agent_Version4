@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { DEFAULT_ENVIRONMENT, resolveEnvironment, validateEnvironmentName } from "./environment-config.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const discoveryValidator = join(projectRoot, "ui-workflow-discovery", "scripts", "validate-discovery.mjs");
@@ -16,9 +17,11 @@ function usage() {
   console.log(`Validate and execute a discovered QA workflow
 
 Usage:
-  npm run pipeline -- --url <application-url> --discovery <discovery.json> --features <feature-dir> [options]
+  npm run pipeline -- [--env <name>] [--url <application-url>] --discovery <discovery.json> --features <feature-dir> [options]
 
 Options:
+  --env <name>            qa, staging, or production (default: qa)
+  --url <url>             Override the selected environment's baseUrl
   --run                    Execute verified Gherkin features after validation
   --generate               Generate features from discovery.json before verification
   --storage-state <file>   Approved Playwright session for authenticated tests
@@ -36,19 +39,30 @@ function valueAfter(args, option) {
 
 function parseArgs(args) {
   if (args.includes("--help") || !args.length) return null;
+  const environmentOptionIndex = args.indexOf("--env");
+  const environmentArgument = environmentOptionIndex === -1 ? DEFAULT_ENVIRONMENT : args[environmentOptionIndex + 1];
+  if (!environmentArgument) throw new Error("--env requires a value: qa, staging, or production.");
+  const environmentName = validateEnvironmentName(environmentArgument);
+  const environment = resolveEnvironment(environmentName);
   const url = valueAfter(args, "--url");
   const discovery = valueAfter(args, "--discovery");
   const features = valueAfter(args, "--features");
-  if (!url || !discovery || !features) {
-    throw new Error("--url, --discovery, and --features are required.");
+  if (!discovery || !features) {
+    throw new Error("--discovery and --features are required.");
   }
-  const target = new URL(url);
-  if (!["http:", "https:"].includes(target.protocol)) {
-    throw new Error("The target URL must use http or https.");
+  let target;
+  try {
+    target = new URL(url || environment.baseUrl);
+  } catch {
+    throw new Error("The selected environment baseUrl or --url override must be a valid HTTP or HTTPS URL.");
+  }
+  if (!["http:", "https:"].includes(target.protocol) || target.username || target.password) {
+    throw new Error("The target URL must use http or https and must not contain embedded credentials.");
   }
 
   const config = {
     url: target.toString(),
+    environmentName,
     discovery: resolve(projectRoot, discovery),
     features: resolve(projectRoot, features),
     run: args.includes("--run"),
@@ -101,7 +115,7 @@ function main(args) {
   }
 
   console.log("[3/3] Executing Gherkin features with Playwright");
-  const runnerArgs = ["--url", config.url, config.features];
+  const runnerArgs = ["--env", config.environmentName, "--url", config.url, config.features];
   if (config.storageState) runnerArgs.push("--storage-state", config.storageState);
   if (config.headed) runnerArgs.push("--headed");
   if (config.parallel) runnerArgs.push("--parallel", config.parallel);

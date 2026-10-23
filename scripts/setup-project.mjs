@@ -51,6 +51,12 @@ async function main() {
       timeout: 120000,
       tags: "not @manual and not @wip",
     },
+    selfHealing: {
+      mode: "off",
+      minConfidence: 0.72,
+      provider: "",
+      redactSelectors: [],
+    },
     testData: {
       searchKeywords: [],
       recordIds: [],

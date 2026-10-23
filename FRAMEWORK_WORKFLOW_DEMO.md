@@ -11,14 +11,14 @@ This document explains the complete workflow of the QA automation framework usin
 ```mermaid
 flowchart TB
   APP["Application Under Test<br/>Web UI + user workflows"]
-  CONFIG["1. PROJECT SETUP<br/>qa.config.json<br/>App URL + environment secrets"]
+  CONFIG["1. PROJECT SETUP<br/>Environment selection<br/>QA local override + staging / production matrix"]
   DISCOVERY["2. WORKFLOW DISCOVERY<br/>Browser automation + authentication<br/>Page crawl + UI evidence"]
   DISCOVERY_DATA["Discovery artifacts<br/>discovery.json + workflow report<br/>Screenshots + snapshots"]
   AUTHORING["3. FEATURE AUTHORING<br/>Discovery-to-Gherkin generator<br/>Scenario + step mapping"]
   FEATURES["Generated test assets<br/>.feature files + handoff metadata"]
-  ENGINE["4. QA ENGINE<br/>Cucumber scenario runner<br/>Step definitions + locators"]
+  ENGINE["4. QA ENGINE<br/>Cucumber scenario runner<br/>Controlled locator recovery (opt-in)"]
   BROWSER["Playwright browser<br/>Actions + assertions"]
-  RESULTS["5. EXECUTION REPORTS<br/>Cucumber JSON + run metadata<br/>HTML + Markdown reports + evidence"]
+  RESULTS["5. EXECUTION REPORTS<br/>Cucumber JSON + run metadata<br/>HTML + Markdown reports + repair proposals + evidence"]
   CI["GitHub Actions<br/>Pull request + schedule + manual run"]
 
   CONFIG --> DISCOVERY --> DISCOVERY_DATA --> AUTHORING --> FEATURES --> ENGINE --> BROWSER --> RESULTS
@@ -51,6 +51,7 @@ flowchart TB
 
 ### Demo summary
 - Setup Layer: config + app URL + credentials
+- Environment Layer: choose qa (default), staging, or production; secrets resolve from named environment variables
 - Discovery Layer: crawl workflows and generate discovery data
 - Feature Generation Layer: convert discovery into Gherkin specs
 - Execution Layer: run Playwright/Cucumber tests
@@ -228,8 +229,20 @@ npm run pipeline -- \
   --features feature_specs/orangehrm-full-20260924g \
   --generate \
   --run \
-  --parallel 4
+  --parallel 4 \
+  --self-heal
 ```
+
+`--self-heal` is a compatibility alias for `--self-healing-mode safe-auto`.
+The safer default is `off`; choose `observe` to review proposals without using
+them, or `approval-required` to fail with a repair recommendation. In
+`safe-auto`, only unique, visible, enabled, high-confidence candidates for
+non-destructive actions can be used. Submit, delete, create, update, payment,
+permission, and password-change actions are never automatically repaired.
+Every decision and its sanitized evidence is available in
+`qa-runs/<run-id>/self-healing/` and in the HTML **Self-Healing Decision**
+section. The original feature steps and assertions remain unchanged; no source
+file is automatically rewritten. CI uploads these review artifacts.
 
 ### Execution Flow - Scenario Example:
 
@@ -249,7 +262,7 @@ npm run pipeline -- \
 
    Step 2: Enter password
    ├─ Find element: page.getByLabel("Password")
-   ├─ Fill with: [environment variable QA_PASSWORD]
+   ├─ Fill with: [environment variable QA_ADMIN_PASSWORD]
    └─ ✓ PASS
 
    Step 3: Click Login button
@@ -312,6 +325,7 @@ After all tests run, Cucumber generates a JSON report. The framework parses this
 - Pass/fail summary
 - Searchable and filterable scenario results
 - Application name and feature-grouped scenarios with each step's status and duration
+- Self-healing decision artifacts when a non-off mode is enabled
 - Screenshot evidence for failed scenarios
 
 ### Command:
@@ -405,7 +419,7 @@ DAY 1: SETUP
 ├─ Create config: npm run setup
 │  └─ App name: OrangeHRM
 │  └─ URL: https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
-│  └─ Credentials: QA_USERNAME, QA_PASSWORD env vars
+│  └─ Credentials: QA_ADMIN_USERNAME, QA_ADMIN_PASSWORD env vars
 │  └─ Max pages: 25
 └─ Store in: project-config/qa.config.json
 
@@ -518,6 +532,28 @@ SCENARIO: User logs in with valid credentials
 
 ---
 
+## Run against a selected environment
+
+Use the read-only Playwright smoke command to verify that the selected
+environment URL opens successfully:
+
+```bash
+npm run test -- --env qa
+npm run test -- --env staging
+npm run test -- --env production
+```
+
+QA can be configured in the ignored `qa.config.local.json` `environment`
+object. Staging and production use the ignored
+`project-config/environments.json`, copied from
+`project-config/environments.example.json`. Replace `.example.invalid`
+placeholders with approved URLs. Supply credentials as
+`QA_ADMIN_USERNAME` / `QA_ADMIN_PASSWORD`,
+`STAGING_ADMIN_USERNAME` / `STAGING_ADMIN_PASSWORD`, or
+`PROD_ADMIN_USERNAME` / `PROD_ADMIN_PASSWORD` as appropriate. The smoke test
+does not submit a login form. Reports include the selected environment and
+credential variable names, but not secret values.
+
 ## Minimal Configuration Required
 
 **project-config/qa.config.json**
@@ -529,8 +565,8 @@ SCENARIO: User logs in with valid credentials
     "locale": "en-US"
   },
   "authentication": {
-    "usernameEnv": "QA_USERNAME",
-    "passwordEnv": "QA_PASSWORD",
+    "usernameEnv": "QA_ADMIN_USERNAME",
+    "passwordEnv": "QA_ADMIN_PASSWORD",
     "strategy": "native"
   },
   "discovery": {
@@ -548,8 +584,8 @@ SCENARIO: User logs in with valid credentials
 
 **Environment Variables**
 ```bash
-export QA_USERNAME=Admin
-export QA_PASSWORD=admin123
+export QA_ADMIN_USERNAME=<approved-test-user>
+export QA_ADMIN_PASSWORD=<approved-test-password>
 ```
 
 ---
@@ -636,4 +672,3 @@ Based on discovery, framework auto-tests:
 - **Framework Guide**: FRAMEWORK-GUIDE.md
 - **Configuration Guide**: project-config/README.md
 - **API Documentation**: [In code comments]
-

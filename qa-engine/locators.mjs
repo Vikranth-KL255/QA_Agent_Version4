@@ -45,6 +45,48 @@ export async function waitForFirstVisible(candidatesFn, description, timeout) {
   throw new Error(`Could not find a visible ${description} within ${timeout} ms.`);
 }
 
+async function firstUniqueVisibleCandidate(candidates, description, options) {
+  const { strategyNames = [], onHeal } = options;
+  for (let candidateIndex = 0; candidateIndex < candidates.length; candidateIndex += 1) {
+    const candidate = candidates[candidateIndex];
+    const count = await candidate.count();
+    const visibleItems = [];
+    for (let index = 0; index < count; index += 1) {
+      const item = candidate.nth(index);
+      if (await item.isVisible()) visibleItems.push(item);
+    }
+    if (visibleItems.length > 1) {
+      const strategy = strategyNames[candidateIndex] || `candidate ${candidateIndex + 1}`;
+      throw new Error(
+        `Found ${visibleItems.length} visible matches for ${description} using ${strategy}; refusing an ambiguous locator.`
+      );
+    }
+    if (visibleItems.length === 1) {
+      if (candidateIndex > 0) {
+        await onHeal?.({
+          description,
+          strategy: strategyNames[candidateIndex] || `candidate ${candidateIndex + 1}`,
+          primaryStrategy: strategyNames[0] || "primary locator",
+          fallbackIndex: candidateIndex,
+          candidateCount: candidates.length,
+        });
+      }
+      return visibleItems[0];
+    }
+  }
+  return null;
+}
+
+export async function waitForFirstVisibleWithFallback(candidatesFn, description, timeout, options = {}) {
+  const deadline = Date.now() + timeout;
+  do {
+    const found = await firstUniqueVisibleCandidate(candidatesFn(), description, options);
+    if (found) return found;
+    await new Promise((resolveWait) => setTimeout(resolveWait, 250));
+  } while (Date.now() < deadline);
+  throw new Error(`Could not find a visible ${description} within ${timeout} ms.`);
+}
+
 export function controlCandidates(page, name) {
   return [
     page.getByRole("button", { name, exact: true }),

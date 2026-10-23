@@ -7,6 +7,8 @@ Per-project customization for the QA framework. All values are optional and over
 ```
 project-config/
 ├── qa.config.json          # Application URL, credentials, discovery/execution settings
+├── environments.example.json # Non-routable environment matrix template
+├── environments.json      # Local staging/production URLs (git-ignored)
 ├── ci-schedule.json        # When and how CI/CD runs
 ├── strategies/
 │   ├── login.mjs           # Custom login logic (SSO, TOTP, unusual forms)
@@ -40,16 +42,16 @@ project-config/
        "name": "Your App"
      },
      "authentication": {
-       "usernameEnv": "QA_USERNAME",
-       "passwordEnv": "QA_PASSWORD"
+       "usernameEnv": "QA_ADMIN_USERNAME",
+       "passwordEnv": "QA_ADMIN_PASSWORD"
      }
    }
    ```
 
 3. Set environment variables:
    ```bash
-   export QA_USERNAME=testuser
-   export QA_PASSWORD=testpass
+   export QA_ADMIN_USERNAME=testuser
+   export QA_ADMIN_PASSWORD=testpass
    ```
 
 4. Run framework:
@@ -61,6 +63,27 @@ project-config/
    ```
 
 ## Configuration Reference
+
+### Environment selection
+
+`npm run test -- --env qa|staging|production` runs the environment smoke
+check. QA is the default. The optional `environment` object in the ignored
+root `qa.config.local.json` overrides the QA URL and credential variable
+references. Staging and production are configured in the ignored
+`project-config/environments.json`, copied from `environments.example.json`.
+The template uses non-routable `.example.invalid` URLs; replace them only with
+authorized environment URLs.
+
+Credentials are supplied through environment variables, not config values:
+
+| Environment | Username variable | Password variable |
+| --- | --- | --- |
+| QA | `QA_ADMIN_USERNAME` | `QA_ADMIN_PASSWORD` |
+| Staging | `STAGING_ADMIN_USERNAME` | `STAGING_ADMIN_PASSWORD` |
+| Production | `PROD_ADMIN_USERNAME` | `PROD_ADMIN_PASSWORD` |
+
+Reports include the selected environment, sanitized base URL, and variable
+names only. Never put passwords or tokens into either JSON config file.
 
 ### qa.config.json
 
@@ -74,8 +97,24 @@ project-config/
 | `discovery.probeInvalidLogin` | bool | No | false | Test rejection message |
 | `execution.parallel` | number | No | 4 | Worker threads (1-16) |
 | `execution.timeout` | number | No | 120000 | Step timeout (ms) |
+| `selfHealing.mode` | string | No | `off` | `off`, `observe`, `safe-auto`, or `approval-required` |
+| `selfHealing.minConfidence` | number | No | `0.72` | Minimum candidate confidence for automatic repair (0-1) |
+| `selfHealing.provider` | string | No | empty | Optional ES module for final MCP-assisted candidate discovery |
+| `selfHealing.redactSelectors` | array | No | `[]` | CSS selectors for sensitive UI content to mask in screenshots and omit from DOM snapshots |
 | `testData.searchKeywords` | array | No | [] | Keywords for search tests |
 | `testData.recordIds` | array | No | [] | IDs for edit/delete tests |
+
+Self-healing defaults to `off`. `observe` records candidate repairs without using
+them; `safe-auto` may apply only a unique, visible, enabled, high-confidence
+candidate for a non-destructive action; and `approval-required` records a
+recommendation without applying it. The confidence threshold can also be
+overridden for a run with `--self-healing-min-confidence`. The optional provider
+is called only after built-in locator strategies fail and its suggestions are
+validated by the same safety checks. Source locators and Gherkin files are never
+rewritten. Review proposals and evidence in `qa-runs/<run-id>/self-healing/` and
+the HTML report's **Self-Healing Decision** section. See
+[`../qa-engine/README.md`](../qa-engine/README.md) for the scoring model,
+limitations, and repair-review workflow.
 
 ### ci-schedule.json
 

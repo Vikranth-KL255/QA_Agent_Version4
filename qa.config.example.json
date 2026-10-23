@@ -9,5 +9,11 @@
     "type": "native",
     "username": "approved-test-user",
     "passwordEnv": "QA_PASSWORD"
+  },
+  "selfHealing": {
+    "mode": "off",
+    "minConfidence": 0.72,
+    "provider": "",
+    "redactSelectors": []
   }
 }

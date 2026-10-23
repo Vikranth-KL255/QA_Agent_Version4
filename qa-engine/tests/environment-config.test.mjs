@@ -52,6 +52,29 @@ test("configuration validation requires all supported environments", (t) => {
   );
 });
 
+test("a local qa.config.local.json environment overrides the QA matrix entry", (t) => {
+  const configPath = createConfig(t, {
+    environment: {
+      name: "qa",
+      baseUrl: "https://qa.example.com",
+      credentialSources: {
+        admin: {
+          usernameEnv: "QA_ADMIN_USERNAME",
+          passwordEnv: "QA_ADMIN_PASSWORD",
+        },
+      },
+    },
+  });
+  const environment = resolveEnvironment("qa", undefined, configPath);
+
+  assert.equal(environment.name, "qa");
+  assert.equal(environment.baseUrl, "https://qa.example.com");
+  assert.deepEqual(environment.credentials, {
+    usernameEnv: "QA_ADMIN_USERNAME",
+    passwordEnv: "QA_ADMIN_PASSWORD",
+  });
+});
+
 test("credentials resolve only from the referenced environment variables", () => {
   const environment = {
     name: "staging",

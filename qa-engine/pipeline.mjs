@@ -26,6 +26,10 @@ Options:
   --generate               Generate features from discovery.json before verification
   --storage-state <file>   Approved Playwright session for authenticated tests
   --headed                 Show the browser during Gherkin execution
+  --self-heal              Shortcut for --self-healing-mode safe-auto
+  --self-healing-mode <mode> off | observe | safe-auto | approval-required
+  --self-healing-min-confidence <0..1>
+  --self-healing-provider <file> Optional final-fallback MCP provider module
   --parallel <n>           Run scenarios in n parallel workers
   --tags <expression>      Cucumber tag expression (default: "not @manual and not @wip")
   --include-manual         Also run @manual and @wip scenarios
@@ -68,6 +72,10 @@ function parseArgs(args) {
     run: args.includes("--run"),
     generate: args.includes("--generate"),
     headed: args.includes("--headed"),
+    selfHeal: args.includes("--self-heal"),
+    selfHealingMode: valueAfter(args, "--self-healing-mode"),
+    selfHealingMinConfidence: valueAfter(args, "--self-healing-min-confidence"),
+    selfHealingProvider: valueAfter(args, "--self-healing-provider"),
     storageState: valueAfter(args, "--storage-state"),
     parallel: valueAfter(args, "--parallel"),
     tags: valueAfter(args, "--tags"),
@@ -80,6 +88,17 @@ function parseArgs(args) {
   if (config.storageState) {
     config.storageState = resolve(projectRoot, config.storageState);
     if (!existsSync(config.storageState)) throw new Error(`Storage state was not found: ${config.storageState}`);
+  }
+  if (config.selfHeal && !config.selfHealingMode) config.selfHealingMode = "safe-auto";
+  if (config.selfHealingMode &&
+    !["off", "observe", "safe-auto", "approval-required"].includes(config.selfHealingMode)) {
+    throw new Error("--self-healing-mode must be off, observe, safe-auto, or approval-required.");
+  }
+  if (config.selfHealingMinConfidence) {
+    const threshold = Number(config.selfHealingMinConfidence);
+    if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
+      throw new Error("--self-healing-min-confidence must be between 0 and 1.");
+    }
   }
   return config;
 }
@@ -118,6 +137,9 @@ function main(args) {
   const runnerArgs = ["--env", config.environmentName, "--url", config.url, config.features];
   if (config.storageState) runnerArgs.push("--storage-state", config.storageState);
   if (config.headed) runnerArgs.push("--headed");
+  if (config.selfHealingMode) runnerArgs.push("--self-healing-mode", config.selfHealingMode);
+  if (config.selfHealingMinConfidence) runnerArgs.push("--self-healing-min-confidence", config.selfHealingMinConfidence);
+  if (config.selfHealingProvider) runnerArgs.push("--self-healing-provider", config.selfHealingProvider);
   if (config.parallel) runnerArgs.push("--parallel", config.parallel);
   if (config.tags) runnerArgs.push("--tags", config.tags);
   if (config.includeManual) runnerArgs.push("--include-manual");

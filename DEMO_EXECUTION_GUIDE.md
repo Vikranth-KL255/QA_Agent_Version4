@@ -45,6 +45,27 @@ npm run demo:orangehrm:full
 
 **Output:** `qa-runs/<timestamp>/EXECUTION_REPORT.html` (browser view) and `EXECUTION_REPORT.md` (text/PR view)
 
+### Run an environment smoke check
+
+After configuring local environment URLs and credentials, run the read-only
+Playwright smoke check for the target environment:
+
+```bash
+npm run test -- --env qa
+npm run test -- --env staging
+npm run test -- --env production
+```
+
+QA can be configured in the optional `environment` object in ignored
+`qa.config.local.json`. Staging and production use entries in ignored
+`project-config/environments.json`, copied from
+`project-config/environments.example.json`; replace the `.example.invalid`
+URLs with approved URLs. Set the corresponding `*_ADMIN_USERNAME` and
+`*_ADMIN_PASSWORD` environment variables before each run. The command checks
+that the application URL responds successfully but does not log in. Reports
+include the selected environment, sanitized URL, and credential variable names
+only.
+
 ---
 
 ## Full Demo (Step-by-Step) - 10 minutes
@@ -133,6 +154,7 @@ npm run pipeline -- \
   --features feature_specs/orangehrm-demo-[timestamp] \
   --generate \
   --run \
+  --self-healing-mode observe \
   --parallel 4
 ```
 
@@ -151,9 +173,20 @@ qa-runs/[timestamp]/
 ├── cucumber.json
 ├── EXECUTION_REPORT.html
 ├── EXECUTION_REPORT.md
+├── self-healing/ (when a non-off mode detects a locator failure)
 ├── logs/
 └── failure-*.png (if any failures)
 ```
+
+Self-healing defaults to `off`. For a first demo, `observe` is useful: it records
+candidate repairs but does not use them, so the original step still fails.
+`safe-auto` may use only unique, visible, enabled, high-confidence replacements
+for non-destructive actions. `approval-required` records a recommendation and
+does not apply it. The unchanged scenario assertions still decide pass/fail;
+locators and feature files are never rewritten. Review decisions in the HTML
+report's **Self-Healing Decision** section and the JSON artifacts under
+`self-healing/`. See [qa-engine/README.md](qa-engine/README.md) for scoring,
+privacy, limitations, and review guidance.
 
 **Time:** ~2 minutes
 
@@ -344,12 +377,12 @@ npm run pipeline -- --run --headed
 ### Credential issues:
 ```bash
 # Verify env vars are set
-echo $QA_USERNAME
-echo $QA_PASSWORD
+echo $QA_ADMIN_USERNAME
+echo $QA_ADMIN_PASSWORD
 
 # Set them if missing
-export QA_USERNAME=Admin
-export QA_PASSWORD=admin123
+export QA_ADMIN_USERNAME=<approved-test-user>
+export QA_ADMIN_PASSWORD=<approved-test-password>
 ```
 
 ### Permission denied:
@@ -395,6 +428,8 @@ Markdown report: qa-runs/20260930-143526/EXECUTION_REPORT.md
 | **Discover app** | `npm run discover -- --url <url> --run-id <name>` |
 | **Generate specs** | `npm run gherkin:generate -- --discovery <path>` |
 | **Run tests** | `npm run pipeline -- --url <url> --discovery <path> --features <path> --run` |
+| **Observe locator repairs** | Add `--self-healing-mode observe` to the pipeline command |
+| **Safely auto-repair eligible locators** | Add `--self-healing-mode safe-auto` to the pipeline command |
 | **Setup config** | `npm run setup` |
 | **Run with browser visible** | `npm run pipeline -- --run --headed` |
 | **View report in browser** | Open `qa-runs/<timestamp>/EXECUTION_REPORT.html` |

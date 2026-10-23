@@ -40,12 +40,15 @@ OrangeHRM demo: `npm run demo:orangehrm:full`.
 The environment smoke command opens the selected base URL and verifies a
 successful HTTP response. It validates the selected environment's credential
 variables before launching the browser, but does not submit a login form.
-Configure local URLs in an untracked environment file; keep credentials in
-environment variables or CI secrets.
+Configure the QA URL in ignored `qa.config.local.json` under its `environment`
+object. Configure staging and production URLs in the ignored
+`project-config/environments.json` file, copied from the example. Keep
+credentials in environment variables or CI secrets.
 
 ```powershell
 Copy-Item project-config\environments.example.json project-config\environments.json
-# Edit project-config\environments.json and replace the sample .invalid URLs.
+# Edit qa.config.local.json to set the QA URL and its credential references.
+# Edit project-config\environments.json to set staging and production URLs.
 $env:QA_ADMIN_USERNAME = "<qa username>"
 $env:QA_ADMIN_PASSWORD = "<qa password>"
 $env:STAGING_ADMIN_USERNAME = "<staging username>"
@@ -64,18 +67,32 @@ Set the matching pair before each run:
 - Staging: `STAGING_ADMIN_USERNAME`, `STAGING_ADMIN_PASSWORD`
 - Production: `PROD_ADMIN_USERNAME`, `PROD_ADMIN_PASSWORD`
 
-The environment defaults to `qa`; `--url <url>` can override the selected
-base URL while retaining its credential references. For example:
+The environment defaults to `qa`. For `staging` and `production`, define the
+selected environment in `project-config/environments.json`. `--url <url>` can
+override the selected base URL while retaining its credential references. For example:
 `npm run test -- --env qa --url http://127.0.0.1:8080`. The smoke report is
 written to `qa-runs/<run-id>/SMOKE_REPORT.md`; environment-aware Gherkin runs
 also include the selected environment, sanitized URL, and credential variable
 names in their Markdown and HTML execution reports. Resolved credentials,
 URL query parameters, and URL fragments are not recorded.
 
+The Gherkin runner and pipeline also accept `--env <name>`, for example
+`npm run gherkin -- --env staging <feature-path>` or
+`npm run pipeline -- --env production --discovery <discovery.json> --features <feature-dir> --run`.
+
+Controlled locator self-healing is available through `--self-healing-mode`
+(`off`, `observe`, `safe-auto`, or `approval-required`). The compatibility
+shortcut `--self-heal` selects `safe-auto`. Only action-step locator-resolution
+failures are considered; unchanged assertions still determine the test result.
+Repairs are recorded as reviewable JSON and shown in the report, never written
+back to feature files or source code. See [FRAMEWORK-GUIDE.md](FRAMEWORK-GUIDE.md)
+for configuration, safety limits, and review instructions.
+
 Each test run creates a browser-ready `EXECUTION_REPORT.html` and a Markdown
 `EXECUTION_REPORT.md` in `qa-runs/<run-id>/`. Open the HTML file in a browser to
 see the configured application name, run outcome, execution timing, feature
-coverage, scenario and step results, and failure screenshots. The browser
+coverage, scenario and step results, Self-Healing Decision details (when enabled), and
+failure screenshots. The browser
 report supports search, status/feature/tag filters, sorting, page-size
 selection, failure-first review, expandable scenario details, and pagination.
 Use **Print complete report** to include all scenarios, not only the current

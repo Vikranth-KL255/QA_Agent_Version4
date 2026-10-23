@@ -92,14 +92,14 @@
       <div class="mermaid">
 flowchart TB
   APP["Application Under Test<br/>Web UI + user workflows"]
-  CONFIG["1. PROJECT SETUP<br/>qa.config.json<br/>App URL + environment secrets"]
+  CONFIG["1. PROJECT SETUP<br/>Environment selection<br/>QA local override + staging / production matrix"]
   DISCOVERY["2. WORKFLOW DISCOVERY<br/>Browser automation + authentication<br/>Page crawl + UI evidence"]
   DISCOVERY_DATA["Discovery artifacts<br/>discovery.json + workflow report<br/>Screenshots + snapshots"]
   AUTHORING["3. FEATURE AUTHORING<br/>Discovery-to-Gherkin generator<br/>Scenario + step mapping"]
   FEATURES["Generated test assets<br/>.feature files + handoff metadata"]
-  ENGINE["4. QA ENGINE<br/>Cucumber scenario runner<br/>Step definitions + locators"]
+  ENGINE["4. QA ENGINE<br/>Cucumber runner + opt-in locator recovery<br/>Unique / intent / safety / confidence gates"]
   BROWSER["Playwright browser<br/>Actions + assertions"]
-  RESULTS["5. EXECUTION REPORTS<br/>Cucumber JSON + run metadata<br/>Markdown report + failure evidence"]
+  RESULTS["5. EXECUTION REPORTS<br/>Cucumber JSON + run metadata<br/>HTML Self-Healing Decision + repair proposals + evidence"]
   CI["GitHub Actions<br/>Pull request + schedule + manual run"]
 
   CONFIG --> DISCOVERY --> DISCOVERY_DATA --> AUTHORING --> FEATURES --> ENGINE --> BROWSER --> RESULTS

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sanitizeReportUrl } from "./environment-config.mjs";
 
@@ -125,7 +125,23 @@ function formatCredentialSources(credentialSources) {
   return [credentialSources?.usernameEnv, credentialSources?.passwordEnv].filter(Boolean).join(", ") || "(not recorded)";
 }
 
-export function renderReport(summary, { applicationName, runId, url, environmentName, baseUrl, credentialSources, features, tags, exitCode, runDir, elapsedNs }) {
+export function renderReport(summary, {
+  applicationName,
+  runId,
+  url,
+  environmentName,
+  baseUrl,
+  credentialSources,
+  features,
+  tags,
+  exitCode,
+  runDir,
+  elapsedNs,
+  selfHealingEnabled = false,
+  selfHealingMode = selfHealingEnabled ? "safe-auto" : "off",
+  selfHealingMinConfidence = 0.72,
+  healingEvents = [],
+}) {
   const { totals, scenarios } = summary;
   const result = totals.failed || totals.other || exitCode ? "FAILED" : "PASSED";
   const lines = [
@@ -141,10 +157,42 @@ export function renderReport(summary, { applicationName, runId, url, environment
     `- Tags: ${tags || "(all scenarios)"}`,
     `- Scenarios: ${totals.scenarios} (${totals.passed} passed, ${totals.failed} failed, ${totals.other} other)`,
     `- Gherkin steps: ${totals.steps} (${totals.stepsPassed} passed)`,
+    `- Self-healing: ${selfHealingMode} (${healingEvents.length} decision${healingEvents.length === 1 ? "" : "s"}; minimum confidence ${selfHealingMinConfidence})`,
     `- Combined scenario time: ${formatDuration(totals.durationNs)}`,
     ...(elapsedNs == null ? [] : [`- Elapsed run time: ${formatDuration(elapsedNs)}`]),
     "",
   ];
+
+  if (selfHealingEnabled || healingEvents.length) {
+    lines.push("## Self-Healing Decision", "");
+    if (!healingEvents.length) {
+      lines.push("No locator repair decisions were recorded.", "");
+    } else {
+      for (const event of healingEvents) {
+        lines.push(
+          `- **${escapeCell(event.scenario || "Unknown scenario")}** - ${escapeCell(event.status || "decision")}: ` +
+            `${escapeCell(event.step || event.description || "unnamed target")}; confidence ${Number(event.confidence || 0).toFixed(3)}; ` +
+            `${escapeCell(event.reason || "")}; original: ${escapeCell(event.originalLocator?.expression || event.primaryStrategy || "not recorded")}; ` +
+            `replacement: ${escapeCell(event.replacementLocator?.expression || event.strategy || "none")}; ` +
+            `result: ${escapeCell(event.executionResult || "not recorded")}`
+        );
+        const artifacts = [
+          ["DOM", event.domSnapshot],
+          ["Screenshot", event.screenshot],
+          ["Trace", event.trace],
+          ["Proposal", event.proposalPath],
+        ].filter(([, path]) => path && runDir);
+        for (const [label, path] of artifacts) {
+          lines.push(`  - ${label}: [${escapeCell(relative(runDir, path).replace(/\\/g, "/"))}](${escapeCell(relative(runDir, path).replace(/\\/g, "/"))})`);
+        }
+        for (const candidate of event.candidates || []) {
+          const scores = (candidate.candidates || []).map((item) => `${escapeCell(item.description)} (${Number(item.score || 0).toFixed(3)})`);
+          if (scores.length) lines.push(`  - Candidate ${escapeCell(candidate.strategy)}: ${scores.join(", ")}`);
+        }
+      }
+      lines.push("");
+    }
+  }
 
   const failures = scenarios.filter((scenario) => scenario.status !== "passed");
   if (failures.length) {
@@ -182,7 +230,24 @@ export function renderReport(summary, { applicationName, runId, url, environment
   return lines.join("\n");
 }
 
-export function renderHtmlReport(summary, { applicationName, runId, url, environmentName, baseUrl, credentialSources, features, tags, exitCode, runDir, finishedAt, elapsedNs }) {
+export function renderHtmlReport(summary, {
+  applicationName,
+  runId,
+  url,
+  environmentName,
+  baseUrl,
+  credentialSources,
+  features,
+  tags,
+  exitCode,
+  runDir,
+  finishedAt,
+  elapsedNs,
+  selfHealingEnabled = false,
+  selfHealingMode = selfHealingEnabled ? "safe-auto" : "off",
+  selfHealingMinConfidence = 0.72,
+  healingEvents = [],
+}) {
   const { totals, scenarios } = summary;
   const result = totals.failed || totals.other || exitCode ? "FAILED" : "PASSED";
   const passRate = totals.scenarios ? Math.round((totals.passed / totals.scenarios) * 100) : 0;
@@ -284,6 +349,17 @@ export function renderHtmlReport(summary, { applicationName, runId, url, environ
     .stat-failed .stat-value { color: #a13d30; }
     .stat-value small { color: var(--report-muted); font-size: 13px; font-weight: 500; letter-spacing: 0; }
     .section-head { margin-bottom: 18px; }
+    .healing-decisions { display: grid; gap: 12px; }
+    .healing-decision { padding: 18px 20px; border-left: 3px solid #4c8571; border-radius: 0 10px 10px 0; background: #f5f8f4; overflow-wrap: anywhere; }
+    .healing-decision-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 18px; color: #24453a; }
+    .healing-decision-head span, .healing-artifacts { color: #62736b; font-size: 12px; }
+    .healing-decision p { margin: 9px 0; }
+    .healing-decision dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin: 12px 0; }
+    .healing-decision dt { color: #687873; font-size: 11px; }
+    .healing-decision dd { margin: 3px 0 0; color: #293f36; font-size: 12px; }
+    .healing-decision details { margin-top: 8px; font-size: 12px; }
+    .healing-decision summary { cursor: pointer; }
+    .healing-decision a { color: #17614f; text-underline-offset: 2px; }
     h2 { color: var(--report-ink); font-family: Georgia, "Times New Roman", serif; font-size: 27px; font-weight: 500; letter-spacing: -.025em; }
     #visible-count { color: var(--report-muted); }
     .toolbar { gap: 8px; margin-bottom: 20px; }
@@ -617,6 +693,38 @@ export function renderHtmlReport(summary, { applicationName, runId, url, environ
       <div class="stat"><span class="stat-label">Other</span><strong class="stat-value">${totals.other}</strong></div>
       <div class="stat"><span class="stat-label">Steps passed</span><strong class="stat-value">${totals.stepsPassed}<small> / ${totals.steps}</small></strong></div>
     </section>
+    ${(selfHealingEnabled || healingEvents.length) ? `
+    <section aria-labelledby="self-healing-heading">
+      <div class="section-head"><h2 id="self-healing-heading">Self-Healing Decision</h2><span>${escapeHtml(selfHealingMode)} · ${healingEvents.length} decision${healingEvents.length === 1 ? "" : "s"} · threshold ${escapeHtml(selfHealingMinConfidence)}</span></div>
+      ${healingEvents.length
+        ? `<div class="healing-decisions">${healingEvents.map((event) => {
+          const artifacts = [
+            ["DOM snapshot", event.domSnapshot],
+            ["Screenshot", event.screenshot],
+            ["Playwright trace", event.trace],
+            ["Repair proposal", event.proposalPath],
+          ].filter(([, path]) => path && runDir).map(([label, path]) => {
+            const safePath = relative(runDir, path).replace(/\\/g, "/");
+            return `<a href="${escapeHtml(safePath)}">${escapeHtml(label)}</a>`;
+          }).join(" · ");
+          const candidateList = (event.candidates || []).map((candidate) => {
+            const matches = (candidate.candidates || []).map((item) =>
+              `<li>${escapeHtml(item.description)} - ${Number(item.score || 0).toFixed(3)} confidence; ` +
+                `matched factors: ${Object.entries(item.factors || {}).filter(([, matched]) => matched).map(([factor]) => escapeHtml(factor)).join(", ") || "none"}</li>`
+            ).join("");
+            return matches ? `<details><summary>${escapeHtml(candidate.strategy)} (${candidate.count} match${candidate.count === 1 ? "" : "es"})</summary><ul>${matches}</ul></details>` : "";
+          }).join("");
+          return `<article class="healing-decision"><div class="healing-decision-head"><strong>${escapeHtml(event.scenario || "Unknown scenario")}</strong><span>${escapeHtml(event.status || "decision")} · ${Number(event.confidence || 0).toFixed(3)} confidence</span></div>` +
+            `<p>${escapeHtml(event.step || event.description || "unnamed target")}</p>` +
+            `<dl><div><dt>Reason</dt><dd>${escapeHtml(event.reason || "Not recorded")}</dd></div>` +
+            `<div><dt>Page</dt><dd>${escapeHtml(event.url || "Not recorded")} ${event.pageTitle ? `· ${escapeHtml(event.pageTitle)}` : ""}</dd></div>` +
+            `<div><dt>Original locator</dt><dd>${escapeHtml(event.originalLocator?.type || event.primaryStrategy || "Not recorded")} · ${escapeHtml(event.originalLocator?.expression || "Not recorded")}</dd></div>` +
+            `<div><dt>Proposed locator</dt><dd>${escapeHtml(event.replacementLocator?.type || event.strategy || "None")} · ${escapeHtml(event.replacementLocator?.expression || "None")}</dd></div>` +
+            `<div><dt>Result</dt><dd>${escapeHtml(event.executionResult || "Not recorded")}</dd></div></dl>` +
+            `${candidateList}${artifacts ? `<p class="healing-artifacts">${artifacts}</p>` : ""}</article>`;
+        }).join("")}</div>`
+        : "<p>No locator repair decisions were recorded.</p>"}
+    </section>` : ""}
     <section aria-labelledby="scenario-heading">
       <div class="section-head"><h2 id="scenario-heading">Scenario results</h2><span id="visible-count" aria-live="polite">Loading ${scenarios.length} scenarios</span></div>
       <div class="result-actions">
@@ -824,6 +932,29 @@ export function writeExecutionReport(runDir) {
   const meta = existsSync(metaPath) ? JSON.parse(readFileSync(metaPath, "utf8")) : {};
   const raw = readFileSync(jsonPath, "utf8").trim();
   const summary = summarize(raw ? JSON.parse(raw) : []);
+  const healingDirectory = join(runDir, "self-healing");
+  const healingPath = join(runDir, "self-healing.jsonl");
+  let healingEvents = existsSync(healingDirectory)
+    ? readdirSync(healingDirectory)
+      .filter((file) => file.endsWith(".json"))
+      .sort()
+      .map((file) => {
+        try {
+          return JSON.parse(readFileSync(join(healingDirectory, file), "utf8"));
+        } catch (error) {
+          throw new Error(`Invalid self-healing decision at ${join(healingDirectory, file)}: ${error.message}`);
+        }
+      })
+    : [];
+  if (!healingEvents.length && existsSync(healingPath)) {
+    healingEvents = readFileSync(healingPath, "utf8").split(/\r?\n/).filter(Boolean).map((line, index) => {
+      try {
+        return JSON.parse(line);
+      } catch (error) {
+        throw new Error(`Invalid self-healing event at ${healingPath}:${index + 1}: ${error.message}`);
+      }
+    });
+  }
   const reportPath = join(runDir, "EXECUTION_REPORT.md");
   const startedAt = Date.parse(meta.startedAt || "");
   const finishedAt = Date.parse(meta.finishedAt || "");
@@ -842,6 +973,10 @@ export function writeExecutionReport(runDir) {
     features: meta.features || "(not recorded)",
     tags: meta.tags || "",
     exitCode: meta.exitCode || 0,
+    selfHealingEnabled: meta.selfHealingEnabled === true,
+    selfHealingMode: meta.selfHealingMode || (meta.selfHealingEnabled ? "safe-auto" : "off"),
+    selfHealingMinConfidence: meta.selfHealingMinConfidence ?? 0.72,
+    healingEvents,
     runDir,
     finishedAt: meta.finishedAt || "",
     elapsedNs,

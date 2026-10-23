@@ -79,6 +79,8 @@ jobs:
             feature_specs/${{ env.RUN_ID }}/
             qa-runs/*/EXECUTION_REPORT.html
             qa-runs/*/EXECUTION_REPORT.md
+            qa-runs/*/self-healing/
+            qa-runs/*/self-healing.jsonl
 
       - name: Comment on PR
         if: github.event_name == 'pull_request' && always()

@@ -6,7 +6,7 @@ specifications, and Playwright/Cucumber for execution.
 
 ## Architecture
 
-```text
+```
 Application URL + scope + approved role
         |
         v
@@ -66,12 +66,64 @@ npm run auth -- --help
 npm run discover -- --help
 npm run gherkin -- --help
 npm run pipeline -- --help
-npm test
+npm run test:unit
+npm run test -- --env qa
 ```
 
-`npm test` runs the schema, validator, report, generator, and verifier tests.
+`npm run test:unit` runs the schema, validator, report, generator, and verifier tests.
 It also checks that every step phrase the generator can write has a matching
 step definition in `qa-engine/gherkin-steps.mjs`.
+
+### Select an execution environment
+
+The smoke command accepts `qa`, `staging`, or `production`; it defaults to QA.
+It opens the selected base URL in Playwright and checks for a successful HTTP
+response. It validates the environment's credential variables before browser
+launch, but does not submit a login form.
+
+```powershell
+npm run test -- --env qa
+npm run test -- --env staging
+npm run test -- --env production
+```
+
+Set the matching credentials in environment variables or CI secrets:
+`QA_ADMIN_USERNAME` / `QA_ADMIN_PASSWORD`,
+`STAGING_ADMIN_USERNAME` / `STAGING_ADMIN_PASSWORD`, and
+`PROD_ADMIN_USERNAME` / `PROD_ADMIN_PASSWORD`.
+
+For local runs, `qa.config.local.json` can define the QA environment override:
+
+```json
+{
+  "environment": {
+    "name": "qa",
+    "baseUrl": "https://qa.example.invalid",
+    "credentialSources": {
+      "admin": {
+        "usernameEnv": "QA_ADMIN_USERNAME",
+        "passwordEnv": "QA_ADMIN_PASSWORD"
+      }
+    }
+  }
+}
+```
+
+For staging and production, copy
+`project-config/environments.example.json` to the ignored
+`project-config/environments.json` and replace its clearly marked
+`.example.invalid` base URLs. An optional `--url <url>` overrides the selected
+environment's URL for a single run. Reports include the environment, a
+sanitized base URL, and credential variable names only; secret values are not
+logged or stored.
+
+Gherkin and pipeline runs support controlled locator recovery through
+`--self-healing-mode off|observe|safe-auto|approval-required`. The legacy
+`--self-heal` flag selects `safe-auto`. Recovery is limited to action-step
+locator resolution. It does not alter business intent or assertions, and it
+never writes locator changes to source files. Every proposal is reviewable in
+the run artifacts and the HTML **Self-Healing Decision** section. See
+[`qa-engine/README.md`](qa-engine/README.md) for the mode details and review flow.
 
 ## Copilot UI design skill
 
@@ -124,18 +176,26 @@ Example local configuration:
     "role": "approved-test-role"
   },
   "authentication": {
-    "type": "native",
-    "username": "approved-test-user",
-    "passwordEnv": "QA_PASSWORD"
+    "type": "native"
+  },
+  "environment": {
+    "name": "qa",
+    "baseUrl": "https://qa.example.invalid",
+    "credentialSources": {
+      "admin": {
+        "usernameEnv": "QA_ADMIN_USERNAME",
+        "passwordEnv": "QA_ADMIN_PASSWORD"
+      }
+    }
   }
 }
 ```
 
-`qa.config.local.json` is ignored by Git. Store the password in the ignored
-`.env.local` file, never in JSON:
+`qa.config.local.json` is ignored by Git. Store credentials in environment
+variables or the ignored `.env.local` file, never as values in JSON:
 
 ```powershell
-Set-Content .env.local 'QA_PASSWORD=approved-password'
+Set-Content .env.local "QA_ADMIN_USERNAME=approved-user`nQA_ADMIN_PASSWORD=approved-password"
 ```
 
 ### Project setup (with GitHub Actions CI/CD)
@@ -158,8 +218,8 @@ Customize `project-config/qa.config.json`:
     "locale": "en-US"
   },
   "authentication": {
-    "usernameEnv": "QA_USERNAME",
-    "passwordEnv": "QA_PASSWORD",
+    "usernameEnv": "QA_ADMIN_USERNAME",
+    "passwordEnv": "QA_ADMIN_PASSWORD",
     "strategy": "native"
   },
   "discovery": { "maxPages": 25 },
@@ -169,8 +229,12 @@ Customize `project-config/qa.config.json`:
 ```
 
 On GitHub, set secrets:
-- `QA_USERNAME` = approved username
-- `QA_PASSWORD` = approved password
+- `QA_ADMIN_USERNAME` = approved username
+- `QA_ADMIN_PASSWORD` = approved password
+
+The checked-in GitHub Actions workflow still maps legacy `QA_USERNAME` and
+`QA_PASSWORD` secrets. Update its mapping and command before relying on these
+environment-specific names in CI.
 
 When you push to `main` or `develop`, GitHub Actions automatically:
 1. Discovers workflows
@@ -183,13 +247,15 @@ For company environments, replace Git secrets with a secret manager. Do not send
 
 See [project-config/README.md](project-config/README.md) for detailed customization (custom login, selectors, test data).
 
-Discovery, `npm run auth`, and the Gherkin runner resolve credentials the same
-way:
+Environment-aware discovery, `npm run auth`, and Gherkin execution resolve
+credentials from the selected environment's variable references:
 
-- **Username:** `QA_USERNAME`, or the variable named by
-  `authentication.usernameEnv`, otherwise `authentication.username`.
-- **Password:** `QA_PASSWORD`, or the variable named by
-  `authentication.passwordEnv`. It is only read from the environment.
+- **QA:** `QA_ADMIN_USERNAME` and `QA_ADMIN_PASSWORD`
+- **Staging:** `STAGING_ADMIN_USERNAME` and `STAGING_ADMIN_PASSWORD`
+- **Production:** `PROD_ADMIN_USERNAME` and `PROD_ADMIN_PASSWORD`
+
+The older `authentication.username` setting is not used by environment-aware
+runs. Do not place username, password, or token values in configuration files.
 
 `application.url` is the default `--url` for `npm run discover`. Set
 `QA_ROLE` to label the role recorded in discovery output.
@@ -277,8 +343,8 @@ page exposes a native login form, the crawler:
 3. With `--probe-invalid-login` only, submits one invalid password and records
    the rejection message (a `@negative` scenario). This is off by default
    because repeated failures can lock accounts.
-4. Logs in with `QA_USERNAME` (or `authentication.username`) and `QA_PASSWORD`
-   (or the variable named by `passwordEnv`). No credentials are built in.
+4. Logs in with the selected environment's username and password environment
+   variables. No credentials are built in.
 
 It then traverses reachable same-origin links breadth-first without mutating
 data. For each page it records the click path from the landing page and the
@@ -469,18 +535,19 @@ The pipeline also accepts `--headed`, `--storage-state`, `--parallel`,
 
 ## OrangeHRM demo
 
-The public OrangeHRM demo shows the full flow. Set `QA_PASSWORD` in
-`.env.local` and `authentication.username` in `qa.config.local.json` to the
-demo credentials shown on its login page, then run:
+The public OrangeHRM demo shows the full flow. Set `QA_ADMIN_USERNAME` and
+`QA_ADMIN_PASSWORD` in your environment or ignored `.env.local` file, then run:
 
 ```powershell
 npm run discover -- `
+  --env qa `
   --url https://opensource-demo.orangehrmlive.com/web/index.php/auth/login `
   --run-id orangehrm-full-discovery-<date> `
   --max-pages 25 `
   --probe-invalid-login
 
 npm run pipeline -- `
+  --env qa `
   --url https://opensource-demo.orangehrmlive.com/web/index.php/auth/login `
   --discovery workflow-discovery-runs/orangehrm-full-discovery-<date>/discovery.json `
   --features feature_specs/orangehrm-full-<date> `

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { renderHtmlReport, renderReport, screenshotName, summarize, writeExecutionReport } from "../execution-report.mjs";
 
 const step = (keyword, name, status, extra = {}) => ({
@@ -145,9 +145,37 @@ test("writeExecutionReport writes Markdown and browser reports with existing scr
       url: "https://example.test/",
       features: "f",
       exitCode: 1,
+      selfHealingEnabled: true,
+      selfHealingMode: "safe-auto",
+      selfHealingMinConfidence: 0.72,
       startedAt: "2026-01-01T00:00:00.000Z",
       finishedAt: "2026-01-01T00:00:05.000Z",
     }));
+    const healingDir = join(dir, "self-healing");
+    mkdirSync(healingDir);
+    writeFileSync(join(healingDir, "decision-1.json"), JSON.stringify({
+      status: "applied",
+      mode: "safe-auto",
+      scenario: "User opens PIM",
+      step: 'select control "PIM"',
+      reason: "primary locator found no visible enabled element",
+      confidence: 0.91,
+      executionResult: "scenario-passed",
+      originalLocator: { type: "role", expression: 'getByRole("button", { name: "PIM", exact: true })' },
+      replacementLocator: { type: "text", expression: 'getByText("PIM", { exact: true })' },
+      scoreFactors: { role: true, accessibleName: true, text: true, visible: true, unique: true },
+      url: "https://example.test/pim",
+      pageTitle: "PIM",
+      domSnapshot: join(healingDir, "decision-1.dom.txt"),
+      screenshot: join(healingDir, "decision-1.png"),
+      trace: join(healingDir, "decision-1.trace.zip"),
+      proposalPath: join(healingDir, "decision-1.json"),
+      candidates: [{
+        strategy: "text",
+        count: 1,
+        candidates: [{ description: "PIM", score: 0.91, factors: { role: true, accessibleName: true, text: true, visible: true, unique: true } }],
+      }],
+    }, null, 2));
     writeFileSync(join(dir, screenshotName("Open PIM", "User sees | pipes")), "");
     const { reportPath, htmlPath } = writeExecutionReport(dir);
     const report = readFileSync(reportPath, "utf8");
@@ -156,11 +184,17 @@ test("writeExecutionReport writes Markdown and browser reports with existing scr
     assert.match(report, /# Example App - Execution Report/);
     assert.match(report, /!\[User sees \| pipes\]\(failure-open-pim--user-sees-pipes\.png\)/);
     assert.match(report, /Elapsed run time: 5\.0s/);
+    assert.match(report, /Self-healing: safe-auto \(1 decision; minimum confidence 0\.72\)/);
+    assert.match(report, /original: getByRole.*replacement: getByText/);
     assert.match(htmlReport, /Run demo-run/);
     assert.match(htmlReport, /<h1>Example App<\/h1>/);
     assert.match(htmlReport, /"hasScreenshot":true/);
     assert.match(htmlReport, /failure-open-pim--user-sees-pipes\.png/);
     assert.match(htmlReport, /<dt>Elapsed run time<\/dt><dd>5\.0s<\/dd>/);
+    assert.match(htmlReport, /<h2 id="self-healing-heading">Self-Healing Decision<\/h2>/);
+    assert.match(htmlReport, /Original locator/);
+    assert.match(htmlReport, /matched factors: role, accessibleName, text, visible, unique/);
+    assert.match(htmlReport, /decision-1\.trace\.zip/);
     assert.match(htmlReport, /the user sees the button/);
   } finally {
     rmSync(dir, { recursive: true, force: true });

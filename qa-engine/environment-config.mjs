@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_CONFIG_PATH = resolve(projectRoot, "project-config", "environments.json");
+const DEFAULT_LOCAL_CONFIG_PATH = resolve(projectRoot, "qa.config.local.json");
 const SUPPORTED_ENVIRONMENTS = ["qa", "staging", "production"];
 const ENVIRONMENT_VARIABLE_PATTERN = /^[A-Z_][A-Z0-9_]*$/;
 
@@ -103,8 +104,54 @@ export function loadEnvironmentsConfig(configPath = DEFAULT_CONFIG_PATH) {
   return environments;
 }
 
-export function resolveEnvironment(name = DEFAULT_ENVIRONMENT, configPath = DEFAULT_CONFIG_PATH) {
+function loadLocalEnvironmentOverride(configPath, selectedName) {
+  if (!existsSync(configPath)) return null;
+
+  let config;
+  try {
+    config = JSON.parse(readFileSync(configPath, "utf8"));
+  } catch (error) {
+    throw new Error(`Could not read configuration file ${configPath}: ${error.message}`);
+  }
+
+  const localEnvironment = config?.environment;
+  if (localEnvironment === undefined) return null;
+  if (!localEnvironment || typeof localEnvironment !== "object" || Array.isArray(localEnvironment)) {
+    throw new Error(`The environment setting in ${configPath} must be an object.`);
+  }
+
+  const name = validateEnvironmentName(localEnvironment.name);
+  const credentials = localEnvironment.credentialSources?.admin;
+  const normalized = {
+    ...localEnvironment,
+    name,
+    credentials,
+  };
+  delete normalized.credentialSources;
+  validateEnvironmentEntry(name, normalized);
+  return name === selectedName ? normalized : null;
+}
+
+export function resolveEnvironment(
+  name = DEFAULT_ENVIRONMENT,
+  configPath = DEFAULT_CONFIG_PATH,
+  localConfigPath = DEFAULT_LOCAL_CONFIG_PATH,
+) {
   const selectedName = validateEnvironmentName(name);
+  if (resolve(configPath) === DEFAULT_CONFIG_PATH) {
+    const localOverride = loadLocalEnvironmentOverride(localConfigPath, selectedName);
+    if (existsSync(DEFAULT_CONFIG_PATH)) {
+      const environments = loadEnvironmentsConfig(DEFAULT_CONFIG_PATH);
+      return {
+        ...environments[selectedName],
+        ...(localOverride || {}),
+        credentials: localOverride?.credentials || environments[selectedName].credentials,
+        browser: localOverride?.browser || environments[selectedName].browser,
+      };
+    }
+    if (localOverride) return localOverride;
+  }
+
   const environments = loadEnvironmentsConfig(configPath);
   return { ...environments[selectedName] };
 }

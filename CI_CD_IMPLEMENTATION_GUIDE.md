@@ -46,7 +46,7 @@ Checkout code
             ↓
 Setup Node.js & Playwright
             ↓
-Read project-config/qa.config.json
+Select the execution environment (qa by default)
             ↓
 Run Discovery (crawl app)
             ↓
@@ -64,6 +64,43 @@ Upload HTML and Markdown reports as artifacts
 ```
 
 ---
+
+## Environment-Aware Execution
+
+The local smoke command supports `qa`, `staging`, and `production`:
+
+```bash
+npm run test -- --env qa
+npm run test -- --env staging
+npm run test -- --env production
+```
+
+The smoke test opens the selected `baseUrl` using Playwright and checks for a
+successful HTTP response. It validates the selected environment's credential
+references before browser launch, but does not log in. QA can be overridden in
+the ignored `qa.config.local.json`; staging and production are configured in
+the ignored `project-config/environments.json`, copied from
+`project-config/environments.example.json`. Replace only the example
+`.invalid` URLs with authorized environment URLs.
+
+The environment-aware runtime expects these GitHub Actions secrets (or
+equivalent protected environment variables):
+
+| Environment | Username secret | Password secret |
+| --- | --- | --- |
+| QA | `QA_ADMIN_USERNAME` | `QA_ADMIN_PASSWORD` |
+| Staging | `STAGING_ADMIN_USERNAME` | `STAGING_ADMIN_PASSWORD` |
+| Production | `PROD_ADMIN_USERNAME` | `PROD_ADMIN_PASSWORD` |
+
+The environment-aware pipeline and Gherkin commands accept `--env <name>` and
+default to `qa`; `--url <url>` can override the selected base URL. The
+environment must also be selected in the GitHub Actions command before
+running a non-QA job. **The checked-in GitHub Actions workflow still uses the
+legacy `QA_USERNAME` / `QA_PASSWORD` mapping.** Adding the new secrets alone
+does not switch that workflow to the environment-aware variables; update its
+command and secret mapping before running staging or production from CI.
+Reports record the environment, sanitized URL, and credential variable names,
+never resolved secret values.
 
 ## GitHub Actions Workflow File
 
@@ -139,6 +176,8 @@ jobs:
           path: |
             qa-runs/*/EXECUTION_REPORT.html
             qa-runs/*/EXECUTION_REPORT.md
+            qa-runs/*/self-healing/
+            qa-runs/*/self-healing.jsonl
           retention-days: 30
 
       - name: Post results to PR
@@ -644,8 +683,10 @@ qa-execution-report/
 
 | Variable | Purpose | Source |
 |----------|---------|--------|
-| `QA_USERNAME` | Login username | GitHub Secrets |
-| `QA_PASSWORD` | Login password | GitHub Secrets |
+| `QA_ADMIN_USERNAME` / `QA_ADMIN_PASSWORD` | QA environment credentials | GitHub Secrets (environment-aware command) |
+| `STAGING_ADMIN_USERNAME` / `STAGING_ADMIN_PASSWORD` | Staging credentials | GitHub Secrets (environment-aware command) |
+| `PROD_ADMIN_USERNAME` / `PROD_ADMIN_PASSWORD` | Production credentials | GitHub Secrets (environment-aware command) |
+| `QA_USERNAME` / `QA_PASSWORD` | Legacy QA workflow mapping | GitHub Secrets (current checked-in workflow) |
 | `GITHUB_TOKEN` | Post comments to PR | Automatic (GitHub) |
 | `CI` | Indicates CI environment | Automatic (GitHub) |
 

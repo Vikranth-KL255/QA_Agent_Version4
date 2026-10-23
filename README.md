@@ -22,7 +22,7 @@ controls.
 ```powershell
 npm install
 npx playwright install
-npm test
+npm run test:unit
 
 # Reset old project data before switching to a new application
 npm run reset
@@ -34,6 +34,43 @@ npm run pipeline -- --url <login-or-entry-url> `
 ```
 
 OrangeHRM demo: `npm run demo:orangehrm:full`.
+
+### Environment-aware smoke check
+
+The environment smoke command opens the selected base URL and verifies a
+successful HTTP response. It validates the selected environment's credential
+variables before launching the browser, but does not submit a login form.
+Configure local URLs in an untracked environment file; keep credentials in
+environment variables or CI secrets.
+
+```powershell
+Copy-Item project-config\environments.example.json project-config\environments.json
+# Edit project-config\environments.json and replace the sample .invalid URLs.
+$env:QA_ADMIN_USERNAME = "<qa username>"
+$env:QA_ADMIN_PASSWORD = "<qa password>"
+$env:STAGING_ADMIN_USERNAME = "<staging username>"
+$env:STAGING_ADMIN_PASSWORD = "<staging password>"
+$env:PROD_ADMIN_USERNAME = "<production username>"
+$env:PROD_ADMIN_PASSWORD = "<production password>"
+
+npm run test -- --env qa
+npm run test -- --env staging
+npm run test -- --env production
+```
+
+Set the matching pair before each run:
+
+- QA: `QA_ADMIN_USERNAME`, `QA_ADMIN_PASSWORD`
+- Staging: `STAGING_ADMIN_USERNAME`, `STAGING_ADMIN_PASSWORD`
+- Production: `PROD_ADMIN_USERNAME`, `PROD_ADMIN_PASSWORD`
+
+The environment defaults to `qa`; `--url <url>` can override the selected
+base URL while retaining its credential references. For example:
+`npm run test -- --env qa --url http://127.0.0.1:8080`. The smoke report is
+written to `qa-runs/<run-id>/SMOKE_REPORT.md`; environment-aware Gherkin runs
+also include the selected environment, sanitized URL, and credential variable
+names in their Markdown and HTML execution reports. Resolved credentials,
+URL query parameters, and URL fragments are not recorded.
 
 Each test run creates a browser-ready `EXECUTION_REPORT.html` and a Markdown
 `EXECUTION_REPORT.md` in `qa-runs/<run-id>/`. Open the HTML file in a browser to

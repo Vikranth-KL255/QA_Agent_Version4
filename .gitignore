@@ -1,6 +1,7 @@
 node_modules/
 qa.config.local.json
 .env.local
+project-config/environments.json
 qa-runs/*.json
 qa-runs/*.log
 qa-runs/*.png
